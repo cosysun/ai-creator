@@ -1,0 +1,11 @@
+{
+  "reviewed_on": "2026-12-19",
+  "policy": "仅文档核查，未下载；链接前须人工审阅明确提交及许可证",
+  "skills": {
+    "oil-write": {"repo": "https://github.com/oil-oil/oil-write", "path": "skills/oil-write", "license": "MIT"},
+    "oil-studio": {"repo": "https://github.com/oil-oil/oil-studio-skill", "path": "oil-studio", "license": "MIT", "preferred": "App 自带版本"},
+    "oil-slide": {"repo": "https://github.com/oil-oil/oil-slide", "path": "oil-slide", "license": "MIT"},
+    "oil-cover": {"repo": "https://github.com/oil-oil/oil-cover", "path": ".", "license": "MIT；第三方 Logo 除外"},
+    "video-publisher": {"repo": "https://github.com/oil-oil/video-publisher-skill", "path": "video-publisher", "license": "MIT"}
+  }
+}

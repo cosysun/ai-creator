@@ -1,0 +1,27 @@
+# 跨 Agent 文件协议 v1
+
+一个视频对应 episodes/<id>/，id 是 1–80 位小写字母、数字及单连字符。标题可任意中文。
+| 文件 | 职责 |
+| --- | --- |
+| context.md | 交接摘要：目标、核心主张、当前活动、待决问题、建议下一步 |
+| decisions.md | 仅明确确认的内容决策，日期/原话证据；有冲突追加撤销记录 |
+| discussion.md | 逐轮追加纪要/原话及角色，Dnnn |
+| research.md | 带 Fnn 来源和核验状态的事实 |
+| outline.md | 候选叙事结构 |
+| script.md / script-notes.md | 当前纯口播 / 事实映射及备注 |
+| versions/ | AI 初稿、真实口述、稿件版本，禁止覆盖 |
+| recording-plan.md | 对应段落、画面类型、演示步骤、所需权限、素材、预计时间 |
+| studio-handoff.md | 工程标识、运行版本、脱敏检查、审核状态、产物路径 |
+| review.md | 实际反馈、风格建议、复盘 |
+| state.json | schema_version、episode_id、title、created_at、updated_at、approvals |
+
+脚本审批依赖 script.md、research.md、decisions.md、outline.md、script-notes.md 字节哈希；批准其他受支持文件只绑定自身及相应上游。空模板不能批准。mtime 不代表授权；批准历史追加保存。状态由当前内容计算 valid/stale/missing；内容回退到完全相同的字节时哈希可能再次匹配；Agent 仍须确认是否继续沿用旧授权。脚本工具不能验证人的真实意图，Agent 需遵守 AGENTS.md。当前脚本不负责外部工具权限或强制阶段流转。
+
+每次接力：
+1. 运行 status，选唯一工程，读 context、decisions、当前任务产物和必要的最近对话。
+2. 矛盾时优先最新明确用户决定与证据；不能判断就问，不覆盖历史。
+3. 完成后追加讨论/决策、更新 context；批准由用户明确同意后记录。当前上下文摘要的文字修改本身不使稿件批准失效；内容决策必须写 decisions.md。
+4. 若更改研究/大纲/稿件，重新检查批准；列出下游录制计划、素材和剪辑版本受影响处。
+5. 同一时间只由一个 Agent 写同一工程；跨机器先同步完毕再接力，不同时自动同步/写入。默认 .gitignore 排除整期工程和 private 文件。可自行建立私有文本同步规则，禁止上传隐私与密钥。绝对路径是设备特定信息；跨机器交换相对路径和版本。媒体单独同步，未发现素材不得假装存在。
+
+格式：UTF-8 Markdown/JSON，时间为 ISO 8601（工具写 UTC）。无需数据库。状态更新用原子替换；用户内容不会被命令覆盖。工具不解决多写者合并。
