@@ -21,3 +21,13 @@ inbox/private/
 *.mov
 *.wav
 *.m4a
+.venv/
+node_modules/
+models/
+motion/fonts/
+*.onnx
+*.mp3
+*.flac
+*.aac
+*.ogg
+*.webm

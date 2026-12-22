@@ -1,0 +1,20 @@
+{
+  "name": "ai-creator-motion",
+  "version": "0.2.0",
+  "scripts": {
+    "test": "tsc --noEmit"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}

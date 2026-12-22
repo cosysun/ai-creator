@@ -25,3 +25,6 @@
 5. 同一时间只由一个 Agent 写同一工程；跨机器先同步完毕再接力，不同时自动同步/写入。默认 .gitignore 排除整期工程和 private 文件。可自行建立私有文本同步规则，禁止上传隐私与密钥。绝对路径是设备特定信息；跨机器交换相对路径和版本。媒体单独同步，未发现素材不得假装存在。
 
 格式：UTF-8 Markdown/JSON，时间为 ISO 8601（工具写 UTC）。无需数据库。状态更新用原子替换；用户内容不会被命令覆盖。工具不解决多写者合并。
+
+## v0.2 制作产物
+在每期下使用 recordings/<take>/ 和 exports/<build>/。旧工程的 state.json 结构沿用 v1。status 增加 production 字段，current 表示稿件及资料仍匹配，音频完整性另在渲染时检查。alignment.json 绑定脚本依赖、音频字节和原始识别结果，board.json 是可编辑草案。导出目录保存实际采用的 timeline.json、source.json、film.mp4 和 captions.srt。修改画面可沿用同一条录音，改语音用新 take，改字幕时间另存 SRT。用新的 build 名保存每次试片。自动识别、试听、预览或导出都不构成创作者确认或对外发布授权。

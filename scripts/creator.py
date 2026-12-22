@@ -149,7 +149,26 @@ def check(p):
 
 def status(p):
     data = check(p)
+    production = {}
+    for folder, marker in [("recordings", "alignment.json"), ("exports", "source.json")]:
+        directory = p / folder
+        if directory.is_dir() and not directory.is_symlink():
+            results = {}
+            for item in sorted(directory.iterdir()):
+                if item.is_symlink() or not item.is_dir() or not (item / marker).is_file():
+                    continue
+                try:
+                    meta = json.loads(regular(item / marker).read_text(encoding="utf-8"))
+                    results[item.name] = dict(
+                        script="current" if meta["hashes"] == fingerprints(p, "script.md") else "stale",
+                        mode=meta["mode"], review_items=len(meta["issues"]),
+                        **({"final": meta["final"]} if folder == "exports" else {}))
+                except (ValueError, KeyError, TypeError, OSError):
+                    results[item.name] = {"error": "制作记录损坏"}
+            if results:
+                production[folder] = results
     return dict(episode_id=p.name, title=data["title"], updated_at=data["updated_at"],
+                production=production,
                 approvals={a: approved(p, data, a) for a in GATES})
 
 

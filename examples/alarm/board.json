@@ -1,0 +1,66 @@
+{
+  "series": "科技随手画",
+  "issue": "01",
+  "title": "AI 说闹钟设好了，怎么一觉睡到九点？",
+  "scenes": [
+    {
+      "view": "clock",
+      "label": "今早",
+      "title": "AI 设的闹钟呢？",
+      "time": "09:00",
+      "tag": "睡过头了！",
+      "mood": "late",
+      "count": 2
+    },
+    {
+      "view": "chat",
+      "label": "昨晚 23:16",
+      "title": "倒回昨晚",
+      "user": "明早七点叫我起床",
+      "reply": "好的，闹钟设好了！",
+      "tag": "已设置？",
+      "count": 3
+    },
+    {
+      "view": "empty",
+      "label": "打开时钟",
+      "title": "闹钟去哪了？",
+      "time": "07:00",
+      "tag": "暂无闹钟",
+      "note": "没有接入时钟",
+      "count": 4
+    },
+    {
+      "view": "tool",
+      "label": "接入时钟后",
+      "title": "这一步叫工具调用",
+      "request": "创建闹钟",
+      "when": "明天早上",
+      "time": "07:00",
+      "app": "手机时钟",
+      "result": "已创建",
+      "count": 4
+    },
+    {
+      "view": "check",
+      "label": "睡前核对",
+      "title": "睡前，多看一眼",
+      "time": "07:00",
+      "day": "明天 · 仅一次",
+      "checks": [
+        "时间正确",
+        "开关已打开"
+      ],
+      "count": 3
+    },
+    {
+      "view": "clock",
+      "label": "第二天",
+      "title": "这回，准点响了！",
+      "time": "07:00",
+      "tag": "再睡 5 分钟",
+      "mood": "ring",
+      "count": 1
+    }
+  ]
+}

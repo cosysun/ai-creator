@@ -1,0 +1,21 @@
+export type Scene = {
+  id: string;
+  title: string;
+  view: string;
+  label: string;
+  start: number;
+  stop: number;
+  lines: Array<{ at: number; text: string; end: number }>;
+  mood?: string;
+  time?: string;
+  tag?: string;
+  note?: string;
+  user?: string;
+  reply?: string;
+  request?: string;
+  when?: string;
+  app?: string;
+  result?: string;
+  day?: string;
+  checks?: string[];
+};

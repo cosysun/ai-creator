@@ -1,0 +1,217 @@
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import creator
+import narration as voice
+import studio
+
+
+class TimingTests(unittest.TestCase):
+    def test_script(self):
+        self.assertEqual(
+            voice.script_lines("# 标题\n<!-- 跳过 -->\n真的？试一下。\n再说。"),
+            ["真的？", "试一下。", "再说。"],
+        )
+        with self.assertRaises(ValueError):
+            voice.script_lines("# 空模板\n<!-- 未完成 -->")
+
+    def test_character_alignment_uses_original_wording(self):
+        lines = ["今天睁眼，", "已经九点了！"]
+        words = list(
+            zip("今天整眼已经九点了", [0.1, 0.2, 0.4, 0.65, 1, 1.2, 1.4, 1.6, 2])
+        )
+        cues, issues = voice.align(lines, words, 75)
+        self.assertEqual([c["at"] for c in cues], [3, 30])
+        self.assertEqual(cues[0]["text"], lines[0])
+        self.assertLessEqual(cues[0]["end"], 30)
+        restored = voice.parse_srt(voice.srt(cues), lines, 75)
+        self.assertEqual(restored[1]["at"], 30)
+
+    def test_skipped_line_and_unrelated_recording(self):
+        lines = ["今天天气好", "漏掉这句话", "明天去看海"]
+        words = [(c, i * 0.15) for i, c in enumerate("今天天气好明天去看海")]
+        cues, issues = voice.align(lines, words, 60)
+        self.assertTrue(issues)
+        self.assertLess(cues[1]["at"], cues[2]["at"])
+        with self.assertRaises(ValueError):
+            voice.align(["用户反馈"], words, 60)
+
+    def test_invalid_srt(self):
+        valid = "1\n00:00:00,100 --> 00:00:01,000\n第一句\n\n2\n00:00:01,100 --> 00:00:02,000\n第二句"
+        for s in [
+            valid.replace("第一句", "错"),
+            valid.replace("01,100", "00,500"),
+            valid.replace("02,000", "03,000"),
+            "",
+        ]:
+            with self.subTest(s=s), self.assertRaises(ValueError):
+                voice.parse_srt(s, ["第一句", "第二句"], 60)
+
+    def test_boards(self):
+        for script, board in [
+            ("script.md", "board.json"),
+            ("rewrite.md", "rewrite.json"),
+        ]:
+            d = ROOT / "examples/alarm"
+            lines = voice.script_lines((d / script).read_text())
+            cues = [
+                dict(at=i * 30 + 3, end=(i + 1) * 30, text=l)
+                for i, l in enumerate(lines)
+            ]
+            custom = json.loads((d / board).read_text())
+            for value in (custom, studio.default_board(lines)):
+                cut = studio.timeline(value, cues, len(lines) * 30, "tts")
+                self.assertEqual(cut["scenes"][0]["start"], 0)
+                self.assertEqual(cut["scenes"][-1]["stop"], len(lines) * 30)
+                self.assertTrue(
+                    all(
+                        a["stop"] == b["start"]
+                        for a, b in zip(cut["scenes"], cut["scenes"][1:])
+                    )
+                )
+            custom["scenes"].pop()
+            with self.assertRaises(ValueError):
+                studio.timeline(custom, cues, 999, "tts")
+
+
+class LocalStudioTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        shutil.copytree(ROOT / "templates", self.root / "templates")
+        self.p = creator.new(self.root, "test", "测试")
+        (self.p / "script.md").write_text("今天是周末。\n今天是周末。")
+        self.args = SimpleNamespace(
+            mode="tts",
+            take="one",
+            audio=None,
+            srt=None,
+            models=self.root,
+            speed=1,
+            speaker=1,
+            final=False,
+            board=None,
+            output="first",
+        )
+
+    def save(self):
+        cues = [
+            dict(at=i * 30, end=(i + 1) * 30, text="今天是周末。") for i in range(2)
+        ]
+        with patch.object(
+            studio, "synthesize", return_value=([0] * (2 * voice.RATE), cues)
+        ), patch.object(
+            studio, "write_audio", side_effect=lambda p, x: p.write_bytes(b"fixture")
+        ):
+            studio.record(self.p, self.args)
+
+    def test_review_compare(self):
+        before = self.p / "versions/ai-v001.md"
+        before.write_text("周五到了。")
+        result = studio.review(self.p, before)
+        self.assertTrue(result["revision"])
+        self.assertIn("重复", result["suggestions"][0])
+        self.assertEqual(result["approval"], "missing")
+
+    def test_no_overwrite_stale_or_unapproved_final(self):
+        self.save()
+        with self.assertRaises(ValueError):
+            self.save()
+        self.args.final = True
+        with self.assertRaisesRegex(ValueError, "有效确认"):
+            studio.render(self.p, self.args)
+        (self.p / "research.md").write_text("修正事实")
+        with self.assertRaisesRegex(ValueError, "重新对齐"):
+            studio.load_take(self.p, "one")
+        self.assertEqual(
+            creator.status(self.p)["production"]["recordings"]["one"]["script"], "stale"
+        )
+
+    def test_tampering(self):
+        self.save()
+        (self.p / "recordings/one/audio.wav").write_bytes(b"other")
+        with self.assertRaises(ValueError):
+            studio.load_take(self.p, "one")
+
+    def test_clone_consent_and_path(self):
+        self.args.mode = "clone"
+        self.args.own_voice = False
+        with self.assertRaisesRegex(ValueError, "本人授权"):
+            studio.record(self.p, self.args)
+        for path in ("../escape", "/tmp", "", "a--b"):
+            with self.assertRaises(ValueError):
+                studio.identifier(path)
+
+    def test_reject_link(self):
+        (self.p / "recordings/link").symlink_to(self.root)
+        with self.assertRaises(ValueError):
+            studio.load_take(self.p, "link")
+
+    def test_failed_render_cleanup(self):
+        self.save()
+        cli = self.root / "motion/node_modules/.bin/remotion"
+        cli.parent.mkdir(parents=True)
+        cli.touch()
+        with patch.object(studio, "ROOT", self.root), patch.object(
+            studio.subprocess, "run", side_effect=OSError("test")
+        ):
+            with self.assertRaises(OSError):
+                studio.render(self.p, self.args)
+        self.assertEqual(
+            [p for p in (self.p / "exports").iterdir() if p.name != ".gitkeep"], []
+        )
+
+    def test_formal_cut_requires_reviewed_timing_and_current_approval(self):
+        self.save()
+        creator.approve(self.root, "test", "script.md", "测试数据")
+        meta = self.p / "recordings/one/alignment.json"
+        data = json.loads(meta.read_text())
+        data["issues"] = ["第 1 句需要校时"]
+        creator.save_json(meta, data)
+        self.args.final = True
+        with self.assertRaisesRegex(ValueError, "待校对"):
+            studio.render(self.p, self.args)
+        self.args.srt = self.p / "recordings/checked.srt"
+        self.args.srt.write_text(voice.srt(data["cues"]))
+        cli = self.root / "motion/node_modules/.bin/remotion"
+        cli.parent.mkdir(parents=True)
+        cli.touch()
+
+        def fixture_render(options, **kwargs):
+            self.assertFalse(any(a.startswith("--scale") for a in options))
+            Path(options[4]).write_bytes(b"film")
+
+        with patch.object(studio, "ROOT", self.root), patch.object(
+            studio.subprocess, "run", side_effect=fixture_render
+        ):
+            result = studio.render(self.p, self.args)
+        self.assertFalse(result["preview"])
+        self.assertTrue((self.root / result["file"]).is_file())
+        self.assertTrue(
+            json.loads((self.p / "exports/first/source.json").read_text())["corrected"]
+        )
+        (self.p / "script-notes.md").write_text("需要更换演示")
+        self.assertEqual(creator.status(self.p)["approvals"]["script.md"], "stale")
+        self.args.take = "two"
+        self.args.srt = None
+        self.save()
+        with self.assertRaisesRegex(ValueError, "有效确认"):
+            studio.render(self.p, self.args)
+
+    def test_model_install_rejects_wrong_archive(self):
+        import prepare_voice
+
+        name = voice.MODELS["tts"]
+        (self.root / (name + ".tar.bz2")).write_bytes(b"incomplete")
+        with self.assertRaisesRegex(ValueError, "校验失败"):
+            prepare_voice.install(self.root / "models", name, self.root)
+        self.assertFalse((self.root / "models" / name).exists())

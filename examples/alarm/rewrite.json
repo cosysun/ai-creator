@@ -1,0 +1,12 @@
+{
+  "series":"科技随手画","issue":"01B",
+  "scenes":[
+    {"view":"cards","count":3,"title":"同一句「设好了」","label":"两个助手","checks":["闹钟都设好了？","早上七点，准时响","早上九点，睡过头"]},
+    {"view":"chat","count":3,"title":"差在哪儿？","label":"昨晚","user":"明早七点叫我","reply":"没问题，设好了！","tag":"真的？"},
+    {"view":"empty","count":4,"title":"第一个助手","label":"打开时钟","tag":"暂无闹钟","note":"没有接入时钟"},
+    {"view":"cards","count":4,"title":"第二个助手","label":"理解需求","checks":["多走了一步","提取两个信息","动作　创建闹钟","时间　早上七点"]},
+    {"view":"cards","count":2,"title":"工具调用","label":"执行请求","checks":["传入动作和时间","手机时钟创建闹钟"]},
+    {"view":"check","count":3,"title":"打开时钟核对","label":"看结果","time":"07:00","day":"明天 · 仅一次","checks":["时间正确","开关已打开"]},
+    {"view":"clock","count":1,"title":"然后呢？","label":"第二天","time":"07:00","tag":"再睡 5 分钟","mood":"ring"}
+  ]
+}
