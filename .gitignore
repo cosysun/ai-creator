@@ -31,3 +31,5 @@ motion/fonts/
 *.aac
 *.ogg
 *.webm
+config.yaml
+config.yml

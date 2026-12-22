@@ -162,6 +162,7 @@ def status(p):
                     results[item.name] = dict(
                         script="current" if meta["hashes"] == fingerprints(p, "script.md") else "stale",
                         mode=meta["mode"], review_items=len(meta["issues"]),
+                        **{k: meta[k] for k in ("provider", "model") if k in meta},
                         **({"final": meta["final"]} if folder == "exports" else {}))
                 except (ValueError, KeyError, TypeError, OSError):
                     results[item.name] = {"error": "制作记录损坏"}

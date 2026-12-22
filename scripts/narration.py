@@ -1,4 +1,4 @@
-"""Read a single local recording, or generate timed speech with local ONNX models."""
+"""Decode audio and align the original spoken script. No speech generation."""
 
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -8,8 +8,6 @@ FPS = 30
 RATE = 24000
 MODELS = {
     "recorded": "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17",
-    "tts": "kokoro-multi-lang-v1_0",
-    "clone": "sherpa-onnx-zipvoice-distill-int8-zh-en-emilia",
 }
 
 
@@ -200,79 +198,3 @@ def recognize(x, d):
             if pos / 16000 <= when < pos / 16000 + 24:
                 words.extend((ch, round(when, 3)) for ch in clean(token))
     return words
-
-
-def synthesize(lines, mode, models, speed, speaker, reference, reference_text):
-    import numpy as np, sherpa_onnx as so
-
-    d = models / MODELS[mode]
-    if not 0.6 <= speed <= 1.6:
-        raise ValueError("语速范围 0.6–1.6")
-    if mode == "clone":
-        require_files(
-            d, "encoder.int8.onnx", "decoder.int8.onnx", "lexicon.txt", "tokens.txt"
-        )
-        require_files(models, "vocos_24khz.onnx")
-        ref = audio(reference)
-        if not 2 * RATE <= len(ref) <= 30 * RATE or not reference_text.strip():
-            raise ValueError("参考音频请用 2–30 秒清晰本人录音，附准确原文")
-        cfg = so.OfflineTtsZipvoiceModelConfig(
-            tokens=str(d / "tokens.txt"),
-            encoder=str(d / "encoder.int8.onnx"),
-            decoder=str(d / "decoder.int8.onnx"),
-            vocoder=str(models / "vocos_24khz.onnx"),
-            lexicon=str(d / "lexicon.txt"),
-            data_dir=str(d / "espeak-ng-data"),
-        )
-        model = so.OfflineTtsModelConfig(zipvoice=cfg, num_threads=4)
-    else:
-        require_files(
-            d,
-            "model.onnx",
-            "tokens.txt",
-            "voices.bin",
-            "lexicon-zh.txt",
-            "lexicon-us-en.txt",
-        )
-        cfg = so.OfflineTtsKokoroModelConfig(
-            model=str(d / "model.onnx"),
-            voices=str(d / "voices.bin"),
-            tokens=str(d / "tokens.txt"),
-            lexicon=str(d / "lexicon-zh.txt") + "," + str(d / "lexicon-us-en.txt"),
-            data_dir=str(d / "espeak-ng-data"),
-            lang="zh",
-        )
-        model = so.OfflineTtsModelConfig(kokoro=cfg, num_threads=4)
-    tts = so.OfflineTts(so.OfflineTtsConfig(model=model))
-    if mode == "tts" and not 0 <= speaker < tts.num_speakers:
-        raise ValueError("音色编号越界")
-    cues = []
-    chunks = [np.zeros(RATE // 5)]
-    pos = len(chunks[0])
-    for line in lines:
-        if mode == "clone":
-            out = tts.generate(
-                line,
-                prompt_text=reference_text,
-                prompt_samples=ref,
-                sample_rate=RATE,
-                speed=speed,
-                num_steps=4,
-            )
-        else:
-            out = tts.generate(line, sid=speaker, speed=speed)
-        y = np.asarray(out.samples)
-        if (
-            not len(y)
-            or out.sample_rate != RATE
-            or not np.isfinite(y).all()
-            or abs(y).max() < 0.0001
-        ):
-            raise ValueError("合成失败，请检查口播内容和音色")
-        start = round(pos * FPS / RATE)
-        pos += len(y)
-        cues.append(dict(at=start, end=round(pos * FPS / RATE), text=line))
-        pause = np.zeros(round(RATE * 0.16))
-        chunks.extend([y, pause])
-        pos += len(pause)
-    return np.concatenate(chunks), cues

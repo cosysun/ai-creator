@@ -1,10 +1,11 @@
-"""Episode-scoped content review, local speech and motion production."""
+"""Episode-scoped content review, recording-first speech and motion production."""
 
 import argparse, hashlib, json, math, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from difflib import unified_diff
 
 import creator as ws
+import minimax_voice as minimax
 from lint_script import inspect
 from narration import (
     FPS,
@@ -17,7 +18,7 @@ from narration import (
     recognize,
     script_lines,
     srt,
-    synthesize,
+    require_files,
     write_audio,
 )
 
@@ -102,6 +103,44 @@ def default_board(lines):
     return dict(series="科技随手画", issue="01", scenes=groups)
 
 
+def clone_audio(parent, args, lines):
+    # Keep paid results across alignment errors. Never retry ambiguous requests.
+    if not args.own_voice or not args.allow_cloud:
+        raise ValueError("MiniMax 需要本人授权与云端合成许可 --own-voice --allow-cloud")
+    if args.audio:
+        raise ValueError("已有整段录音请用默认口播模式，克隆配音不接收录音")
+    cfg = minimax.settings()
+    body = minimax.request_body(cfg, lines, args.speed)
+    request_hash = hashlib.sha256(
+        json.dumps([cfg.url, body], sort_keys=True).encode()
+    ).hexdigest()
+    cache = parent / (".minimax-" + identifier(args.take))
+    target = cache / "speech.mp3"
+    if cache.exists() or cache.is_symlink():
+        child(parent, cache.name)
+        if read(cache / "request.sha256") != request_hash:
+            raise ValueError("同名合成任务的文案、音色或参数不同，请使用新音轨名")
+        if not target.is_file():
+            raise ValueError(
+                "上次提交结果未知，请先核对 MiniMax 调用记录，必要时换音轨名重试"
+            )
+        return ws.regular(target), cfg.model
+    if args.srt:
+        raise ValueError("新合成的时长尚未知，校时 SRT 仅用于恢复已有合成结果")
+    if not shutil.which("ffmpeg"):
+        raise ValueError("请先安装 FFmpeg")
+    require_files(args.models / MODELS["recorded"], "model.int8.onnx", "tokens.txt")
+    import numpy, sherpa_onnx, httpx  # check all runtime dependencies before a paid call
+
+    cache.mkdir(mode=0o700)
+    (cache / "request.sha256").write_text(request_hash, encoding="ascii")
+    raw = minimax.synthesize(cfg, body)
+    temp = cache / "speech.part"
+    temp.write_bytes(raw)
+    temp.rename(target)
+    return target, cfg.model
+
+
 def record(p, args):
     hashes = ws.fingerprints(p, "script.md")
     lines = script(p)
@@ -112,35 +151,25 @@ def record(p, args):
     mode = args.mode
     words = []
     flags = []
+    provider = {}
     if mode == "recorded":
         if not args.audio:
-            raise ValueError("请指定整段录音 --audio")
-        path = ws.regular(args.audio)
-        samples = audio(path)
-        if args.srt:
-            cues = parse_srt(
-                read(args.srt), lines, math.ceil(len(samples) * FPS / RATE)
+            raise ValueError(
+                "优先使用本人整段口播，请指定 --audio。需要克隆时明确选择 --mode clone"
             )
-        else:
-            words = recognize(audio(path, 16000), args.models / MODELS[mode])
-            cues, flags = align(lines, words, math.ceil(len(samples) * FPS / RATE))
+        path = ws.regular(args.audio)
+    elif mode == "clone":
+        path, model = clone_audio(parent, args, lines)
+        provider = {"provider": "minimax", "model": model}
     else:
-        if args.audio or args.srt:
-            raise ValueError("仅整段录音可指定外部音频和字幕")
-        if mode == "clone" and not (
-            args.own_voice and args.reference and args.reference_text
-        ):
-            raise ValueError("克隆需提供本人授权、参考录音及逐字原文")
-        samples, cues = synthesize(
-            lines,
-            mode,
-            args.models,
-            args.speed,
-            args.speaker,
-            ws.regular(args.reference) if mode == "clone" else None,
-            read(args.reference_text) if mode == "clone" else "",
-        )
+        raise ValueError("仅支持本人录音或 MiniMax 克隆配音")
+    samples = audio(path)
     frames = math.ceil(len(samples) * FPS / RATE)
+    if args.srt:
+        cues = parse_srt(read(args.srt), lines, frames)
+    else:
+        words = recognize(audio(path, 16000), args.models / MODELS["recorded"])
+        cues, flags = align(lines, words, frames)
     if hashes != ws.fingerprints(p, "script.md"):
         raise ValueError("口播相关文件已变化，放弃本次生成")
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
@@ -167,12 +196,14 @@ def record(p, args):
                 cues=cues,
                 issues=flags,
                 recognized=words,
+                **provider,
             ),
         )
         d.rename(dest)
     return dict(
         take=args.take,
         mode=mode,
+        **provider,
         seconds=round(frames / FPS, 2),
         cues=len(cues),
         issues=flags,
@@ -262,6 +293,7 @@ def timeline(board, cues, frames, mode, preview=True):
         )
     if pos != len(cues) or not scenes:
         raise ValueError("分镜没有覆盖全部口播")
+    # Legacy takes are still renderable. Only recorded and clone are accepted for new takes.
     credit = {"recorded": "录音轨", "clone": "AI 克隆配音", "tts": "AI 配音"}[mode]
     if len(str(board.get("series", ""))) > 7 or len(str(board.get("issue", ""))) > 4:
         raise ValueError("栏目名最多 7 字，期号最多 4 位")
@@ -337,6 +369,7 @@ def render(p, args):
             dict(
                 take=args.take,
                 mode=data["mode"],
+                **{k: data[k] for k in ("provider", "model") if k in data},
                 final=args.final,
                 hashes=data["hashes"],
                 audio=data["audio_sha256"],
@@ -365,14 +398,16 @@ def main():
     for c in [voice, export]:
         c.add_argument("take")
         c.add_argument("--srt", type=Path)
-    voice.add_argument("--mode", choices=MODELS, default="recorded")
+    voice.add_argument("--mode", choices=("recorded", "clone"), default="recorded")
     voice.add_argument("--models", type=Path, default=ROOT / "models")
     voice.add_argument("--audio", type=Path)
-    voice.add_argument("--reference", type=Path)
-    voice.add_argument("--reference-text", type=Path)
+    voice.add_argument(
+        "--allow-cloud",
+        action="store_true",
+        help="允许将本期口播稿提交到 MiniMax 合成，可能产生费用",
+    )
     voice.add_argument("--own-voice", action="store_true")
-    voice.add_argument("--speed", type=float, default=1.03)
-    voice.add_argument("--speaker", type=int, default=50)
+    voice.add_argument("--speed", type=float, default=1.0)
     export.add_argument("output")
     export.add_argument("--board", type=Path)
     export.add_argument("--final", action="store_true")

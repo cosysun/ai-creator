@@ -1,4 +1,4 @@
-# ai-creator v0.2
+# ai-creator v0.2.1
 
 AI Native Personal Creator Workspace —— 面向个人中文 AI 科普视频创作者的可携带工作空间。不是网站、聊天应用或视频生成 SaaS。
 
@@ -11,10 +11,10 @@ AI Native Personal Creator Workspace —— 面向个人中文 AI 科普视频�
 | 能力 | 交付物 |
 | --- | --- |
 | Content Studio | 选题依据、开场选择、个人观点、试讲改稿与版本对比 |
-| Voice Studio | 整段口播识别、通用合成或本人授权音色、校时字幕与差异记录 |
+| Voice Studio | 首选本人录音，备选 MiniMax 本人克隆音色，字幕在本地校时 |
 | Motion Studio | 分镜 JSON、720p 预览、1080p 正式导出、可复用手绘组件 |
 
-通过 [制作指南](docs/STUDIOS.md) 试跑 [两版闹钟案例](examples/alarm/)。媒体依赖按需安装。已有 v0.1 工程无需迁移。脚本、原始音频和分镜均保留在本地。使用 Claude Code 时重新运行下方安装命令以发现新能力。
+通过 [制作指南](docs/STUDIOS.md) 试跑 [两版闹钟案例](examples/alarm/)。媒体依赖按需安装。已有 v0.1 工程无需迁移。默认口播在本地处理。可通过 PIXELLE_CONFIG 复用已配置的 MiniMax 克隆音色。只有明确选择云端配音才提交稿件，上传参考录音需单独操作。使用 Claude Code 时重新运行下方安装命令以发现新能力。
 
 ## 立即开始（macOS / Linux）
 解压 ZIP，进入 ai-creator 目录。要求 Python 3.9+、Git（可选但推荐）；核心不需要数据库、Node、API Key 或第三方 Python 包。使用自己的通用 Agent。
@@ -68,6 +68,6 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 - integrations/：可选依赖清单。第三方只在用户选择后安装。
 
 ## 当前范围
-v0.2 支持独立本地配音、审片与章节动画。文案协作由使用中的 Agent 执行。自动发布、多人实时同步和在线模型服务均未开启。宿主实际行为需要真实对话验收。媒体留本地；若使用私有 Git 同步文本，先决定哪些个人数据允许纳入，并处理冲突。
+v0.2.1 支持本人录音、可选 MiniMax 云端克隆、审片与章节动画。已移除本地语音生成，旧音轨仍可渲染。文案协作由使用中的 Agent 执行。自动发布和多人实时同步均未开启。若使用私有 Git 同步文本，先决定哪些个人数据允许纳入，并处理冲突。
 
 第三方许可独立；用户自行决定本项目公开许可，默认不发布。

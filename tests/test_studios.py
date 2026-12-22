@@ -91,13 +91,14 @@ class LocalStudioTests(unittest.TestCase):
         self.p = creator.new(self.root, "test", "测试")
         (self.p / "script.md").write_text("今天是周末。\n今天是周末。")
         self.args = SimpleNamespace(
-            mode="tts",
+            mode="recorded",
             take="one",
             audio=None,
             srt=None,
             models=self.root,
             speed=1,
-            speaker=1,
+            own_voice=False,
+            allow_cloud=False,
             final=False,
             board=None,
             output="first",
@@ -107,12 +108,17 @@ class LocalStudioTests(unittest.TestCase):
         cues = [
             dict(at=i * 30, end=(i + 1) * 30, text="今天是周末。") for i in range(2)
         ]
+        self.args.audio = self.p / "recordings/input.wav"
+        self.args.audio.write_bytes(b"recording")
+        self.args.srt = self.p / "recordings/input.srt"
+        self.args.srt.write_text(voice.srt(cues))
         with patch.object(
-            studio, "synthesize", return_value=([0] * (2 * voice.RATE), cues)
+            studio, "audio", return_value=[0] * (2 * voice.RATE)
         ), patch.object(
             studio, "write_audio", side_effect=lambda p, x: p.write_bytes(b"fixture")
         ):
             studio.record(self.p, self.args)
+        self.args.srt = None
 
     def test_review_compare(self):
         before = self.p / "versions/ai-v001.md"
@@ -210,7 +216,7 @@ class LocalStudioTests(unittest.TestCase):
     def test_model_install_rejects_wrong_archive(self):
         import prepare_voice
 
-        name = voice.MODELS["tts"]
+        name = voice.MODELS["recorded"]
         (self.root / (name + ".tar.bz2")).write_bytes(b"incomplete")
         with self.assertRaisesRegex(ValueError, "校验失败"):
             prepare_voice.install(self.root / "models", name, self.root)

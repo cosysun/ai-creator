@@ -28,3 +28,5 @@
 
 ## v0.2 制作产物
 在每期下使用 recordings/<take>/ 和 exports/<build>/。旧工程的 state.json 结构沿用 v1。status 增加 production 字段，current 表示稿件及资料仍匹配，音频完整性另在渲染时检查。alignment.json 绑定脚本依赖、音频字节和原始识别结果，board.json 是可编辑草案。导出目录保存实际采用的 timeline.json、source.json、film.mp4 和 captions.srt。修改画面可沿用同一条录音，改语音用新 take，改字幕时间另存 SRT。用新的 build 名保存每次试片。自动识别、试听、预览或导出都不构成创作者确认或对外发布授权。
+
+自 v0.2.1 起默认 recorded 表示本人录音。新 clone 音轨在 alignment.json 与导出来源中记录 provider=minimax 和 model。旧音轨不补填来源。仅在本机保存合成缓存 recordings/.minimax-<take>/。禁止把 API Key、参考音频、音色 ID 和配置内容记入讨论、日志或 Git。
