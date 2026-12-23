@@ -1,4 +1,14 @@
-# ai-creator v0.3.0-preview
+# ai-creator v0.4.0-preview
+
+**从一篇可以直接试讲的稿子开始** · [使用手册](docs/CONTENT.md) · [周报示范稿](examples/writing/report.md) · [切入点与证据](examples/writing/plan.json)
+
+用 Codex、OpenCode 或 Claude Code 打开本项目，直接说下面这句话。
+
+> 这期讲 Agent Skills，给经常用 AI 做周报的人听。先看看我已有的素材，挑两个真正不同的问题，选一个最值得讲的。写成一分钟的自然口播，自己审一遍再给我。示意数据说清楚，只交一版，不做视频。
+
+写稿和研究由当前对话 Agent 负责。Python 工具在本地找素材、查重复、检查依据位置并保留试讲差异。无需额外模型密钥。v0.3 现有工程可直接使用。
+
+## 需要视频时
 
 [三条样片和自定义场景指南](docs/DIRECTOR.md) · [示例分镜](examples/skills/pitches.json)
 

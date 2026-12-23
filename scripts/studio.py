@@ -8,6 +8,7 @@ import creator as ws
 import director
 import minimax_voice as minimax
 from lint_script import inspect
+from editorial import assess
 from narration import (
     FPS,
     RATE,
@@ -68,6 +69,7 @@ def review(p, compare=None):
         if len(s) > 21:
             notes.append(f"第 {i} 句建议按呼吸分行，字幕过长")
         seen[key] = i
+    notes.extend(assess(lines))
     if compare:
         old = script_lines(read(compare))
         delta = list(

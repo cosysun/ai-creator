@@ -30,3 +30,9 @@
 在每期下使用 recordings/<take>/ 和 exports/<build>/。旧工程的 state.json 结构沿用 v1。status 增加 production 字段，current 表示稿件及资料仍匹配，音频完整性另在渲染时检查。alignment.json 绑定脚本依赖、音频字节和原始识别结果，board.json 是可编辑草案。导出目录保存实际采用的 timeline.json、source.json、film.mp4 和 captions.srt。修改画面可沿用同一条录音，改语音用新 take，改字幕时间另存 SRT。用新的 build 名保存每次试片。自动识别、试听、预览或导出都不构成创作者确认或对外发布授权。
 
 自 v0.2.1 起默认 recorded 表示本人录音。新 clone 音轨在 alignment.json 与导出来源中记录 provider=minimax 和 model。旧音轨不补填来源。仅在本机保存合成缓存 recordings/.minimax-<take>/。禁止把 API Key、参考音频、音色 ID 和配置内容记入讨论、日志或 Git。
+
+## v0.4 文案留档
+
+- brief 输出含私人材料，仅放在本期目录内。候选稿和写作方案使用独立文件，避免覆盖当前正文。详见 [文案指南](CONTENT.md)。
+- edit 默认只读。显式指定写作前的 brief 后，按原有 script.md 审批依赖检查版本，管理 versions/ai-vNNN.md、同名目录里的旧稿、旧备注与 report.json，再更新正文和 script-notes.md。手工旧版本继续保留。新版依然使用 schema_version 1。批准只沿用原有明确确认机制。
+- rehearse 保留版本化原始文字或字幕及对照报告。导入试讲不会修改当前正文、批准或长期偏好。私人材料存 knowledge/private/materials/，由 Git 忽略。不要将已发布稿、模型提案或试讲里的单次改口直接当成个人长期偏好。

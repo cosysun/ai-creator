@@ -1,0 +1,33 @@
+[
+  {
+    "method": "先展示几个动作，再给共同能力命名",
+    "creator": "秋芝2046",
+    "work": "MCP 幼儿园级教程",
+    "url": "https://www.youtube.com/watch?v=jz4SxHZhJok",
+    "notes": "https://lilys.ai/zh/notes/ai-semiconductor-20260102/mcp-ai-beginner-tutorial",
+    "evidence": "视频简介与第三方字幕节选。开头给出写日报、整理文件、做网页等任务，稍后引出 MCP。",
+    "use": "当观众知道任务却不认识术语时，挑一个能立刻看懂的动作。技术词要能解释眼前发生的变化。",
+    "avoid": "只有一分钟时不必堆三个演示。字幕里的时间和专名要回到原片核对。"
+  },
+  {
+    "method": "找出新手最可能犯错的一步",
+    "creator": "PAPAYA 電腦教室",
+    "work": "创作访谈与 Cowork 教学",
+    "url": "https://www.youtube.com/watch?v=9gAEF3D57qw&t=441s",
+    "notes": "https://readingoutpost.com/papaya/",
+    "example": "https://www.youtube.com/watch?v=_cVTzXvb7xs&t=758s",
+    "evidence": "创作访谈文字整理与教学章节。先站在初学者的位置，按任务删掉不需要的功能。",
+    "use": "让观众完成一个有结果的小任务。试着提前一步回答初学者最想问的问题。",
+    "avoid": "只想理解概念的观众未必需要安装教程。"
+  },
+  {
+    "method": "从成品里找出作者在意的一个偏差",
+    "creator": "Tina Huang",
+    "work": "Claude Cowork Fundamentals In 22 Minutes",
+    "url": "https://www.youtube.com/watch?v=uGwDuvSqgYI&t=485s",
+    "notes": "https://prepublish.ai/youtube-transcript/uGwDuvSqgYI",
+    "evidence": "视频与第三方字幕。先有看板，再发现配色问题，整理品牌材料，最后讨论如何复用这套做法。",
+    "use": "有实物和反馈时，保留作者为什么不满意、如何判断改好了这两步。",
+    "avoid": "没亲手做过的事标为模拟，不能把别人做过的演示写成作者实测。"
+  }
+]
