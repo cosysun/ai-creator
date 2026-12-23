@@ -5,6 +5,7 @@ from pathlib import Path
 from difflib import unified_diff
 
 import creator as ws
+import director
 import minimax_voice as minimax
 from lint_script import inspect
 from narration import (
@@ -319,44 +320,65 @@ def render(p, args):
     )
     if any(len(c["text"]) > 32 for c in cues):
         raise ValueError("单句超过 32 字，请分行或拆句并重新校时")
-    board = json.loads(read(args.board or take / "board.json"))
-    cut = timeline(board, cues, data["frames"], data["mode"], not args.final)
+    stage = getattr(args, "stage", None)
+    warnings = []
+    if stage:
+        stage_hash = digest(stage)
+    else:
+        board = json.loads(read(args.board or take / "board.json"))
+        cut = timeline(board, cues, data["frames"], data["mode"], not args.final)
+        warnings = director.board_notes(board, lines)
+        if all(scene["view"] == "cards" for scene in board["scenes"]) and not any(
+            scene.get("checks") for scene in board["scenes"]
+        ):
+            if args.final:
+                raise ValueError("默认信息卡只用于校时。请提供独立 --board 或 --stage")
+            cut["credit"] = cut["credit"].replace("审片预览", "仅供校时")
     parent = child(p, "exports")
     dest = parent / identifier(args.output)
     if dest.exists() or dest.is_symlink():
         raise ValueError("导出目录已存在，请换新名称")
     engine = ROOT / "motion"
     cli = engine / "node_modules/.bin/remotion"
-    if not cli.is_file():
+    if not stage and not cli.is_file():
         raise ValueError("请先执行 npm --prefix motion ci")
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         d = Path(temp)
         public = d / "public"
         public.mkdir()
         shutil.copyfile(take / "audio.wav", public / "audio.wav")
-        for name in ["ink", "space"]:
-            font = engine / "fonts" / f"{name}.ttf"
-            if font.is_file():
-                shutil.copyfile(font, public / font.name)
-                cut.setdefault("fonts", []).append(name)
-        ws.save_json(d / "timeline.json", cut)
-        (d / "captions.srt").write_text(srt(cues), encoding="utf-8")
-        opts = [
-            str(cli),
-            "render",
-            "src/index.tsx",
-            "Sketch",
-            str(d / "film.mp4"),
-            "--props=" + str(d / "timeline.json"),
-            "--public-dir=" + str(public),
-            "--codec=h264",
-            "--crf=16",
-            "--concurrency=3",
-            "--jpeg-quality=95",
-        ]
-        if not args.final:
-            opts.append("--scale=0.6666666666666666")
-        subprocess.run(opts, cwd=engine, check=True, stdout=sys.stderr)
+        if stage:
+            voice = {"recorded": "录音轨", "clone": "AI 克隆配音", "tts": "AI 配音"}[data["mode"]]
+            cut = director.produce(
+                stage, d, public, cues=cues, count=data["frames"], audio=public/"audio.wav",
+                credit=("情景演示" if args.final else "审片预览") + " · " + voice, full=args.final,
+            )
+            if digest(stage) != stage_hash:
+                raise ValueError("场景代码已变化，未保存")
+        else:
+            for name in ["ink", "space"]:
+                font = engine / "fonts" / f"{name}.ttf"
+                if font.is_file():
+                    shutil.copyfile(font, public / font.name)
+                    cut.setdefault("fonts", []).append(name)
+            ws.save_json(d / "timeline.json", cut)
+            (d / "captions.srt").write_text(srt(cues), encoding="utf-8")
+            opts = [
+                str(cli),
+                "render",
+                "src/index.tsx",
+                "Sketch",
+                str(d / "film.mp4"),
+                "--props=" + str(d / "timeline.json"),
+                "--public-dir=" + str(public),
+                "--codec=h264",
+                "--crf=16",
+                "--concurrency=3",
+                "--jpeg-quality=95",
+            ]
+            if not args.final:
+                opts.append("--scale=0.6666666666666666")
+            subprocess.run(opts, cwd=engine, check=True, stdout=sys.stderr)
         if (
             digest(public / "audio.wav") != data["audio_sha256"]
             or digest(take / "audio.wav") != data["audio_sha256"]
@@ -375,6 +397,8 @@ def render(p, args):
                 audio=data["audio_sha256"],
                 issues=data["issues"],
                 corrected=bool(args.srt),
+                **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if stage else {}),
+                warnings=warnings,
             ),
         )
         shutil.rmtree(public)
@@ -382,6 +406,7 @@ def render(p, args):
     return dict(
         file=str((dest / "film.mp4").relative_to(ROOT)),
         preview=not args.final,
+        warnings=warnings,
         issues=data["issues"],
     )
 
@@ -409,7 +434,9 @@ def main():
     voice.add_argument("--own-voice", action="store_true")
     voice.add_argument("--speed", type=float, default=1.0)
     export.add_argument("output")
-    export.add_argument("--board", type=Path)
+    mode = export.add_mutually_exclusive_group()
+    mode.add_argument("--board", type=Path)
+    mode.add_argument("--stage", type=Path, help="本期自定义 .mjs 动画，将执行可信本地代码")
     export.add_argument("--final", action="store_true")
     args = cli.parse_args()
     try:

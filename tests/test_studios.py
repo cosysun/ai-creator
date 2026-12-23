@@ -188,6 +188,12 @@ class LocalStudioTests(unittest.TestCase):
             studio.render(self.p, self.args)
         self.args.srt = self.p / "recordings/checked.srt"
         self.args.srt.write_text(voice.srt(data["cues"]))
+        with self.assertRaisesRegex(ValueError, "只用于校时"):
+            studio.render(self.p, self.args)
+        self.args.board = self.p / "bespoke.json"
+        creator.save_json(self.args.board, {"scenes": [
+            dict(view="checklist", title="周末安排", label="假日", count=2, checks=["出游", "休息"])
+        ]})
         cli = self.root / "motion/node_modules/.bin/remotion"
         cli.parent.mkdir(parents=True)
         cli.touch()
