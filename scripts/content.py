@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 import creator as ws
+import craft
 from editorial import assess, compare, metrics, similarity
 from narration import clean, script_lines
 from lint_script import inspect
@@ -81,6 +82,44 @@ def matches(root, query):
     return [dict(item, id=name) for _, _, name, item in sorted(ranked, reverse=True)[:6]]
 
 
+def methods(root):
+    items = json.loads(read(directory(root, "knowledge") / "writing-methods.json"))
+    private = directory(root, "knowledge", "private", "references")
+    for path in sorted(private.glob("*.json")):
+        items.append(json.loads(read(path)))
+    for item in items:
+        craft.validate_reference(item)
+    return items
+
+
+def add_reference(root, name, item):
+    if not ws.ID.fullmatch(name) or len(name) > 80:
+        raise ValueError("参考 ID 无效")
+    key = craft.validate_reference(item)
+    if any(craft.validate_reference(old) == key for old in methods(root)):
+        raise ValueError("该作品已有研究记录，请检查旧条目")
+    folder = directory(root, "knowledge", "private", "references", create=True)
+    new_file(folder / (name + ".json"), encode(dict(item, recorded_at=ws.now())))
+    return dict(saved=name, private=True)
+
+
+def past_structure(other, raw, lines):
+    # Only use labels from a matching archived script. Manual / old drafts
+    # remain eligible for conservative text-based inference.
+    try:
+        versions = directory(other, "versions")
+        candidates = [f for f in versions.glob("ai-v*.md") if re.fullmatch(r"ai-v[0-9]+", f.stem)]
+        for saved in sorted(candidates, key=lambda f: int(f.stem[4:]), reverse=True):
+            if read(saved) != raw:
+                continue
+            plan = json.loads(read(directory(versions, saved.stem) / "report.json"))["plan"]
+            chosen = next(a for a in plan["angles"] if a["id"] == plan["selected"])
+            return craft.structure(lines, chosen)
+    except (StopIteration, OSError, TypeError, KeyError, ValueError, AttributeError):
+        pass
+    return craft.structure(lines)
+
+
 def recent(root, skip):
     base = directory(root, "episodes")
     result = []
@@ -92,19 +131,23 @@ def recent(root, skip):
             if ws.approved(other, data, "script.md") != "valid":
                 continue
             stamp = next(a["at"] for a in reversed(data["approvals"]) if a["artifact"] == "script.md")
-            lines = script_lines(read(other / "script.md"))
+            raw = read(other / "script.md")
+            lines = script_lines(raw)
             result.append(dict(id=other.name, approved_at=stamp,
-                               opening="".join(lines[:3])[:48], closing=lines[-1]))
+                               opening="".join(lines[:3])[:48], closing=lines[-1], **past_structure(other, raw, lines)))
         except (ValueError, OSError, KeyError, TypeError):
             continue
-    return sorted(result, key=lambda x: x["approved_at"], reverse=True)[:3]
+    return sorted(result, key=lambda x: (x["approved_at"], x["id"]), reverse=True)[:10]
 
 
 def brief(root, p, query):
     title = ws.check(p)["title"]
-    methods = json.loads(read(directory(root, "knowledge") / "writing-methods.json"))
-    return dict(episode_id=p.name, title=title, recent=recent(root, p.name), materials=matches(root, title + " " + query),
-                references=methods, version=ws.fingerprints(p, "script.md"),
+    history = recent(root, p.name)
+    ranking = craft.rank_methods(methods(root), title + " " + query)
+    return dict(episode_id=p.name, title=title, recent=history, materials=matches(root, title + " " + query),
+                **ranking, story_choices=craft.AXES, review_prompts=craft.PROMPTS,
+                story_counts=craft.diversity({"story": {}}, history)["counts"],
+                version=ws.fingerprints(p, "script.md"),
                 read_next=["research.md", "discussion.md", "decisions.md", "outline.md", "context.md"],
                 task="找到本期独有的证据。选择合适的叙事手法并说明舍弃另一个开头的原因。")
 
@@ -125,6 +168,9 @@ def check_plan(p, plan, lines):
             for key, label in (("question", "问题"), ("opening", "开头"), ("detail", "例子")):
                 if similarity(angle[key], other[key]) >= .74:
                     notes.append(f'{angle["id"]} 与 {other["id"]} 的{label}相近，考虑换一个观察角度')
+            if angle.get("story") and angle["story"] == other.get("story"):
+                notes.append("两个切入点的叙事标签完全相同，试试让观众做不同的事")
+        craft.structure(lines, angle)
         seen[angle["id"]] = angle
     if plan["selected"] not in seen:
         raise ValueError("选中的切入点不存在")
@@ -153,7 +199,7 @@ def check_plan(p, plan, lines):
     return notes
 
 
-def evaluate(root, p, script, plan):
+def evaluate(root, p, script, plan, strict=False):
     lines = script_lines(script)
     warnings = check_plan(p, plan, lines) + inspect(script)
     seen = {}
@@ -164,12 +210,19 @@ def evaluate(root, p, script, plan):
         if key in seen:
             warnings.append(f"第 {seen[key]}、{i} 句完全重复，请确认是否刻意呼应")
         seen[key] = i
-    warnings.extend(assess(lines, recent(root, p.name), plan["evidence"]))
+    history = recent(root, p.name)
+    warnings.extend(assess(lines, history, plan["evidence"]))
+    chosen = next(a for a in plan["angles"] if a["id"] == plan["selected"])
+    story = craft.diversity(craft.structure(lines, chosen), history)
+    warnings.extend(story["warnings"])
+    if strict and set(chosen.get("story", {})) != set(craft.AXES):
+        raise ValueError("请为选中切入点填写完整的 story 结构")
+    review = craft.review(lines, plan, strict)
     warnings.extend(f"第 {i} 句超过字幕 32 字限制" for i, line in enumerate(lines, 1) if len(line) > 32)
     stats = metrics(lines)
     count = stats["characters"]
     return dict(**stats, estimated_seconds=[round(count/5.5), round(count/4)],
-                warnings=warnings, point=plan["point"], selected=plan["selected"],
+                warnings=warnings, narrative=story, desk=review, point=plan["point"], selected=plan["selected"],
                 why=plan["why"], note="已检查引用位置和编号，仍需逐条核实来源是否支持判断。")
 
 
@@ -204,10 +257,10 @@ def archive(p, prefix, raw, report, update=False):
     return stem
 
 
-def save_draft(root, p, raw, plan, expected):
+def save_draft(root, p, raw, plan, expected, strict=False):
     if ws.fingerprints(p, "script.md") != expected:
         raise ValueError("底稿或资料已变化，重新读取 brief 再合并")
-    report = evaluate(root, p, raw, plan)
+    report = evaluate(root, p, raw, plan, strict)
     notes = read(p / "script-notes.md")
     stem = archive(p, "ai", raw, dict(plan=plan, review=report), update=True)
     section = [f"## {stem} · {plan['point']}", plan["why"]]
@@ -227,12 +280,31 @@ def save_draft(root, p, raw, plan, expected):
     return dict(version=stem, review=report, approval=ws.approved(p, ws.check(p), "script.md"))
 
 
-def rehearse(p, raw, baseline):
+def learn(root, selectors):
+    takes, excluded = [], []
+    for selector in dict.fromkeys(selectors):
+        match = re.fullmatch(r"([a-z0-9-]+)/(human-v[0-9]+)", selector)
+        if not match:
+            raise ValueError("试讲编号格式为 工程ID/human-v001")
+        name, version = match.groups()
+        folder = directory(ws.episode(root, name), "versions")
+        report = json.loads(read(directory(folder, version) / "report.json"))
+        if report.get("source") not in ("recorded", "author"):
+            excluded.append(selector)
+            continue
+        takes.append((name, version, report["baseline_text"], read(folder / (version + ".md"))))
+    return dict(excluded=excluded, candidates=craft.patterns(takes),
+                note="只对比指定原话。请排除转写错误和事实更正，候选改法未经确认不会写入偏好。")
+
+
+def rehearse(p, raw, baseline, source="unknown"):
+    if source not in ("recorded", "author", "clone", "unknown"):
+        raise ValueError("未知的试讲来源")
     if baseline and not re.fullmatch(r"ai-v\d+", baseline):
         raise ValueError("请选择已归档的 AI 稿号")
     path = directory(p, "versions") / (baseline+".md") if baseline else p / "script.md"
     original = read(path)
-    report = dict(baseline=baseline or "script.md", baseline_text=original, **compare(original, raw))
+    report = dict(source=source, baseline=baseline or "script.md", baseline_text=original, **compare(original, raw))
     return dict(version=archive(p, "human", raw, report), **report)
 
 
@@ -245,15 +317,25 @@ def main():
     edit.add_argument("--plan", type=Path, required=True)
     edit.add_argument("--script", type=Path, required=True)
     edit.add_argument("--save-against", type=Path, help="使用写稿前保存的 brief JSON 更新当前稿")
+    edit.add_argument("--require-review", action="store_true", help="检查完整叙事标签和七项审稿意见")
+    study = sub.add_parser("reference")
+    study.add_argument("--file", type=Path, required=True)
+    training = sub.add_parser("learn")
+    training.add_argument("takes", nargs="+")
     talk = sub.add_parser("rehearse")
+    talk.add_argument("--source", choices=("recorded", "author", "clone", "unknown"), default="unknown")
     talk.add_argument("--spoken", type=Path, required=True)
     talk.add_argument("--baseline")
     material = sub.add_parser("material")
     material.add_argument("--file", type=Path, required=True)
     material.add_argument("--confirmed", action="store_true")
-    for command in (info, edit, talk, material):
+    for command in (info, edit, talk, material, study):
         command.add_argument("id")
     args = cli.parse_args()
+    if args.cmd == "reference":
+        return add_reference(ROOT, args.id, json.loads(read(args.file)))
+    if args.cmd == "learn":
+        return learn(ROOT, args.takes)
     if args.cmd == "material":
         return remember(ROOT, args.id, json.loads(read(args.file)), args.confirmed)
     p = ws.episode(ROOT, args.id)
@@ -261,14 +343,14 @@ def main():
     if args.cmd == "brief":
         return brief(ROOT, p, args.query)
     if args.cmd == "rehearse":
-        return rehearse(p, read(args.spoken), args.baseline)
+        return rehearse(p, read(args.spoken), args.baseline, args.source)
     raw, plan = read(args.script), json.loads(read(args.plan))
     if not args.save_against:
-        return evaluate(ROOT, p, raw, plan)
+        return evaluate(ROOT, p, raw, plan, args.require_review)
     snapshot = json.loads(read(args.save_against))
     if not isinstance(snapshot, dict) or snapshot.get("episode_id") != p.name:
         raise ValueError("请提供本期写作简报")
-    return save_draft(ROOT, p, raw, plan, snapshot.get("version"))
+    return save_draft(ROOT, p, raw, plan, snapshot.get("version"), args.require_review)
 
 
 if __name__ == "__main__":

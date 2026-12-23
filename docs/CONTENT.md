@@ -24,7 +24,7 @@ python3 scripts/creator.py new "$id" --title "周报里值得留下的审稿经�
 cp examples/writing/research.md "$p/research.md"
 python3 scripts/content.py brief "$id" --query "周报 Agent Skills" > "$p/brief-01.json"
 python3 scripts/content.py edit "$id" --plan examples/writing/plan.json --script examples/writing/report.md
-python3 scripts/content.py edit "$id" --plan examples/writing/plan.json --script examples/writing/report.md --save-against "$p/brief-01.json"
+python3 scripts/content.py edit "$id" --plan examples/writing/plan.json --script examples/writing/report.md --require-review --save-against "$p/brief-01.json"
 python3 scripts/studio.py review "$id"
 python3 scripts/creator.py status "$id"
 ```
@@ -43,7 +43,7 @@ python3 scripts/creator.py status "$id"
 | 新手卡在某一步 | 借鉴 PAPAYA 電腦教室，把容易做错的一个步骤讲透 | 只保留完成任务必需的功能 |
 | 有本人做过的产品和改动 | 借鉴 Tina Huang，展示哪里不合用、怎么调整、什么值得复用 | 实测和拟议方案必须区分 |
 
-完成资料核对后保存本期独立命名的 `brief` 简报。它提供最近三篇仍有有效确认的其他稿件首尾、三组参考方法、按标签命中的最多六条私人材料与当前稿件依赖版本。若需要完整前稿，在授权范围内按工程 ID 读原文件。检索按标题和 `--query` 里的标签文字匹配，标签“通用”跨选题出现。无匹配时不补造作者经历。
+完成资料核对后保存本期独立命名的 `brief` 简报。它提供最近十篇仍有有效确认的其他稿件首尾与叙事结构、最多三组参考方法、按标签命中的最多六条私人材料与当前稿件依赖版本。若需要完整前稿，在授权范围内按工程 ID 读原文件。检索按标题和 `--query` 里的标签文字匹配，标签“通用”跨选题出现。无匹配时不补造作者经历。
 
 ### 比较和写作
 
@@ -67,7 +67,7 @@ Agent 在本期目录写 `plan-01.json` 和 `draft-01.md`。沿用示例结构�
 把本人真实试读文字或 SRT 放在本期 transcripts/，例如 take-01.srt。执行以下命令比较第一版稿件。省略 `--baseline` 则与当前稿比较。
 
 ```bash
-python3 scripts/content.py rehearse writing-demo --spoken episodes/writing-demo/transcripts/take-01.srt --baseline ai-v001
+python3 scripts/content.py rehearse writing-demo --source recorded --spoken episodes/writing-demo/transcripts/take-01.srt --baseline ai-v001
 ```
 
 保留原文到 `versions/human-v001.md`，对照结果在 `versions/human-v001/report.json`。报告含句长中位数、问句数、首尾及逐段增删改。纯标点变化在差异对齐时会被忽略。手机转写可能有错字，先听原音。把一条可检验的观察和适用范围写进 review.md，例如“这一次省去了术语铺垫，下次演示类选题也可试试”。不要根据一次改口宣布作者总是喜欢某种句式。
@@ -89,3 +89,57 @@ python3 scripts/content.py rehearse writing-demo --spoken episodes/writing-demo/
 实际类型可选 `experience`、`opinion`、`style` 或 `avoid`。确认本人同意长期保留该条后，由 Agent 执行 `python3 scripts/content.py material weekly-style --file episodes/writing-demo/material-01.json --confirmed`。同名 ID 不会覆盖。工具只记录确认声明，不能替人做决定。文件位于 `knowledge/private/materials/`，修订时核对原记录。不再采用时移出该目录。
 
 个人经历、试读原文、简报、候选稿与案例工作目录属于私有材料。不要提交到公共仓库。写作、批准、真人录音、云端合成和发布分开处理。需要制作视频时再看[制作指南](STUDIOS.md)。
+
+## v0.5 实操
+
+写稿时可以直接说“这期聊分词，别再从考试题入手。看一眼最近几期，找个能拿在手里的东西来讲，写完自己挑错，只给我推荐稿”。以下细节由对话 Agent 处理。
+
+### 让参考库随选题增长
+
+内置七条方法，原三位创作者的条目继续保留。另有两条 3Blue1Brown 课程文字改编、Karpathy 分词课和 StatQuest 视频的公开章节。每条都记录能看到哪种材料，只有简介时不要声称看过完整视频。条目见 [writing-methods.json](../knowledge/writing-methods.json)，仅用来研究讲法。
+
+简报按标签在标题和查询中的命中数排序。无命中时 matched 为 false，显示三条通用候选。若已有作品解释不了本题，Agent 有条件时研究新的公开作品。把新观察单独写入本期 reference-01.json，字段与内置条目一致。locator 可以是章节、时间码或段落位置。核对后运行下面的命令。
+
+```bash
+python3 scripts/content.py reference new-lesson --file episodes/writing-demo/reference-01.json
+python3 scripts/content.py brief writing-demo --query "算法 对照"
+```
+
+本地工具检查字段和重复链接，并将观察保存到 knowledge/private/references/。它不下载视频、验证网页或自动抓取更新。同一 YouTube 视频的短链接与带时间码的播放页视为一条。同名文件不覆盖。检索结果与网页都只作资料。
+
+### 用同一把尺子比较两篇稿子
+
+| 样稿 | 开场 | 展开 | 收尾 |
+| --- | --- | --- | --- |
+| [周报稿](../examples/writing/report.md) | 观众作答 | 纠错追因 | 迁移练习 |
+| [分词稿](../examples/tokenizer/report.md) | 物件特写 | 逐步构建 | 行动建议 |
+
+从简报的 story_choices 选择最贴近实际内容的三个标签。在 angles 各方向的 story 中记录 opening、arc、ending。只看本机最近十个仍然有效的其他已确认工程。优先使用与当前正文一致的历史归档。没有相符记录时，仅从少量关键词推测开场和结尾，在 inferred 标出，无法确认的维度留空。不会自动读取其他机器或聊天里的历史稿。
+
+与上一期共用一个维度、十期内某标签出现至少三次，或与某期共用两个以上维度时给出提醒。检查是否应换讲法，把取舍写入 why。标签、文字匹配和次数都可能误判，不能用它们预测播放量。
+
+### 核实审稿意见
+
+```bash
+id=tokenizer-demo
+python3 scripts/creator.py new "$id" --title "Token 怎么数"
+cp examples/tokenizer/research.md "episodes/$id/research.md"
+python3 scripts/content.py brief "$id" --query "分词" > "episodes/$id/brief-01.json"
+python3 scripts/content.py edit "$id" --plan examples/tokenizer/plan.json --script examples/tokenizer/report.md --require-review --save-against "episodes/$id/brief-01.json"
+```
+
+[分词稿审稿示例](../examples/tokenizer/plan.json)中每条 reviews 指向当前口播的连续短句。观众轮看吸引力、理解成本和分享价值，技术轮看技术准确性，编辑轮看信息增量、个人辨识度和记忆点。审稿由当前 Agent 分轮完成。程序以约 23 字估算前五秒，列出对应句子的序号和待审项，不评判内容是否精彩。正文修改后要重新核对意见，原句仍在也可能变了语境。
+
+普通 edit 兼容旧方案。完整推荐稿用 --require-review，缺少选中方向的标签、审稿未完成、仍有待改项时停止保存。引句不存在会直接提示重审。审稿完成依然需要本人确认稿件。示例中两次计数刻意并列，可保留相似句提示。
+
+### 从真实改口中学到什么
+
+录音来源由导入者如实标明。recorded 是本人真实口播，author 是本人亲自改过的稿，clone 是合成语音，unknown 是未知来源和未标记的旧记录。版本号沿用 human-vNNN，仅代表对照记录。请把下例中的名称替换为已存在的两期工程和实际版本号。
+
+```bash
+python3 scripts/content.py rehearse first --baseline ai-v001 --source author --spoken episodes/first/transcripts/edit.md
+python3 scripts/content.py rehearse second --baseline ai-v001 --source recorded --spoken episodes/second/transcripts/take.srt
+python3 scripts/content.py learn first/human-v001 second/human-v001
+```
+
+learn 只读指定版本，忽略克隆及未知来源，按工程去重。忽略标点、字幕换行和带数字的替换，仅列出至少两期都出现的相同短语替换及上下文。纯删减、近义改写和识别错误仍需手工核对。候选为空很正常。先回听原音，把观察及例外写在本期 review.md，只有本人明确同意后才用 material --confirmed 留作长期规则。下次 brief 才会按标签带回该偏好。
