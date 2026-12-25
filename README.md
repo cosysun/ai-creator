@@ -108,3 +108,6 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 本版本支持本人录音、可选 MiniMax 云端克隆、审片与章节动画。已移除本地语音生成，旧音轨仍可渲染。文案协作由使用中的 Agent 执行。自动发布和多人实时同步均未开启。若使用私有 Git 同步文本，先决定哪些个人数据允许纳入，并处理冲突。
 
 第三方许可独立；用户自行决定本项目公开许可，默认不发布。
+
+### v0.8 写作质量（Preview）
+新增 [Writing Quality](docs/WRITING-QUALITY.md)：否定稿实质重写、逐段论证复核、独立编辑协议与自审回退、绑定正文版本的质量门禁及私有失败案例。测试验证流程与完整性，不证明文案质量。

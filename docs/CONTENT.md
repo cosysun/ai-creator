@@ -24,7 +24,7 @@ python3 scripts/creator.py new "$id" --title "周报里值得留下的审稿经�
 cp examples/writing/research.md "$p/research.md"
 python3 scripts/content.py brief "$id" --query "周报 Agent Skills" > "$p/brief-01.json"
 python3 scripts/content.py edit "$id" --plan examples/writing/plan.json --script examples/writing/report.md
-python3 scripts/content.py edit "$id" --plan examples/writing/plan.json --script examples/writing/report.md --require-review --save-against "$p/brief-01.json"
+python3 scripts/content.py edit "$id" --plan examples/writing/quality-plan.json --script examples/writing/report.md --require-quality --save-against "$p/brief-01.json"
 python3 scripts/studio.py review "$id"
 python3 scripts/creator.py status "$id"
 ```
@@ -129,12 +129,12 @@ id=tokenizer-demo
 python3 scripts/creator.py new "$id" --title "Token 怎么数"
 cp examples/tokenizer/research.md "episodes/$id/research.md"
 python3 scripts/content.py brief "$id" --query "分词" > "episodes/$id/brief-01.json"
-python3 scripts/content.py edit "$id" --plan examples/tokenizer/plan.json --script examples/tokenizer/report.md --require-review --save-against "episodes/$id/brief-01.json"
+python3 scripts/content.py edit "$id" --plan examples/tokenizer/quality-plan.json --script examples/tokenizer/report.md --require-quality --save-against "episodes/$id/brief-01.json"
 ```
 
 [分词稿审稿示例](../examples/tokenizer/plan.json)中每条 reviews 指向当前口播的连续短句。观众轮看吸引力、理解成本和分享价值，技术轮看技术准确性，编辑轮看信息增量、个人辨识度和记忆点。审稿由当前 Agent 分轮完成。程序以约 23 字估算前五秒，列出对应句子的序号和待审项，不评判内容是否精彩。正文修改后要重新核对意见，原句仍在也可能变了语境。
 
-普通 edit 兼容旧方案。完整推荐稿用 --require-review，缺少选中方向的标签、审稿未完成、仍有待改项时停止保存。引句不存在会直接提示重审。审稿完成依然需要本人确认稿件。示例中两次计数刻意并列，可保留相似句提示。
+普通 edit 兼容旧方案。完整推荐稿用 --require-quality（覆盖当前稿默认执行），缺少选中方向的标签、质量复核未完成、仍有待改项时停止保存。新版 quality.checks 替代旧 reviews，不要求同时填写。引句不存在会直接提示重审。审稿完成依然需要本人确认稿件。示例中两次计数刻意并列，可保留相似句提示。
 
 ### 从真实改口中学到什么
 
@@ -155,3 +155,6 @@ learn 只读指定版本，忽略克隆及未知来源，按工程去重。忽�
 ## v0.7 创作方法研究
 
 在已有选题/写稿过程中，brief 可带 --problem，creative_research 字段提供按表达问题与主题检索的方法、证据类型、参考局限与历史真实反馈。需要新研究时由 Agent 主动访问公开来源，并用 creative-study / creative-method 留档，旧参考保持兼容。只有真正采用的方法才在 plan.creative_uses 记录正文引句和原创迁移；保存成功后建立版本绑定的试验。按真实反馈复盘，必要时修订方法（不把播放量或 AI 自评视为有效验证）。详见 [Creative Research](CREATIVE-RESEARCH.md)。不改变原有事实核查和审批。
+
+## v0.8 质量门禁
+参见 [WRITING-QUALITY.md](WRITING-QUALITY.md)。普通 edit 保持只读；完整推荐稿覆盖正文前必须有当前哈希的质量记录；--draft-only 只归档中间候选。
