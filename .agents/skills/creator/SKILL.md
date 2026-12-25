@@ -10,5 +10,5 @@ description: 管理个人 AI 视频创作工程、恢复上下文、按自然语
 5. 每次重要推进保存文件；参照 docs/CONTEXT-PROTOCOL.md。遇到文件冲突停止覆盖。更新 context.md 的下一步，但不要强迫用户完成它。
 6. 本地动画项目读取 voice-studio、motion-studio 与 docs/STUDIOS.md，使用独立的本地引擎。可从任意已存在的音轨或分镜继续。
 7. 油系制作交接：检查 `status <id>` 中 script.md 的批准是否有效；未确认时仅策划。以 recording-plan.md 交接给创作者手动操作 Oil Studio，提供字幕、节奏与演示建议；等待实际反馈并记录 studio-handoff.md。不调用 Studio CLI、Computer Use 或其他工具执行录剪和导出，除非创作者后来明确改变当前分工；届时先阅读 docs/OIL-INTEGRATION.md 和配套 Skill，核验版本与权限。不得伪造产物。
-8. 复盘：将真实反馈和实际字幕、最终稿与 AI 初稿对照，写 review.md；建议知识库变更，等待用户确认。
+8. 复盘：将真实反馈和实际字幕、最终稿与 AI 初稿对照，写 review.md；建议知识库变更，等待用户确认。创作材料归档、个人风格和成长目标按 docs/STYLE-LEARNING.md 处理，只有具体候选经本人明确确认才写入可召回档案。
 结束以简短行动摘要为主，不堆状态表。没有文件访问权限则提供可复制内容，并说明未落盘。

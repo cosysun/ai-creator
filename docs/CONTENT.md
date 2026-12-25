@@ -147,3 +147,7 @@ python3 scripts/content.py learn first/human-v001 second/human-v001
 ```
 
 learn 只读指定版本，忽略克隆及未知来源，按工程去重。忽略标点、字幕换行和带数字的替换，仅列出至少两期都出现的相同短语替换及上下文。纯删减、近义改写和识别错误仍需手工核对。候选为空很正常。先回听原音，把观察及例外写在本期 review.md，只有本人明确同意后才用 material --confirmed 留作长期规则。下次 brief 才会按标签带回该偏好。
+
+## v0.6 个人风格与表达成长
+
+日常写作无需用户整理材料。收到明确的作者稿、改稿、真实口播或具体反馈时，由 Agent 通过 [双轨学习指南](STYLE-LEARNING.md) 自动私有归档。rehearse 仍保留旧版本，并自动索引来源为 author/recorded 的记录。brief 新增 style_profile，个人特色/偏好与已确认的成长目标分别召回；未确认候选永远不自动进入写稿。原有 material、learn 和版本规则兼容旧工程。以具体原话、质量分析和适用场景提出候选，拒绝或停用保留历史，事实和内容审批不变。

@@ -9,6 +9,7 @@ import tempfile
 
 import creator as ws
 import craft
+import style_learning as style
 from editorial import assess, compare, metrics, similarity
 from narration import clean, script_lines
 from lint_script import inspect
@@ -145,7 +146,8 @@ def brief(root, p, query):
     history = recent(root, p.name)
     ranking = craft.rank_methods(methods(root), title + " " + query)
     return dict(episode_id=p.name, title=title, recent=history, materials=matches(root, title + " " + query),
-                **ranking, story_choices=craft.AXES, review_prompts=craft.PROMPTS,
+                **ranking, style_profile=style.profile(root, title + " " + query),
+                story_choices=craft.AXES, review_prompts=craft.PROMPTS,
                 story_counts=craft.diversity({"story": {}}, history)["counts"],
                 version=ws.fingerprints(p, "script.md"),
                 read_next=["research.md", "discussion.md", "decisions.md", "outline.md", "context.md"],
@@ -329,9 +331,45 @@ def main():
     material = sub.add_parser("material")
     material.add_argument("--file", type=Path, required=True)
     material.add_argument("--confirmed", action="store_true")
+    capture = sub.add_parser("style-capture", help="归档明确提供的原文或导入既有试讲")
+    input_kind = capture.add_mutually_exclusive_group(required=True)
+    input_kind.add_argument("--file", type=Path)
+    input_kind.add_argument("--take", help="工程ID/human-v001，沿用既有来源")
+    capture.add_argument("--source", choices=style.SOURCES)
+    capture.add_argument("--origin", help="对话原话/文件或可核对来源位置")
+    capture.add_argument("--episode")
+    capture.add_argument("--baseline-file", type=Path)
+    sub.add_parser("style-list", help="查看私有材料及候选状态")
+    assess_style = sub.add_parser("style-inspect", help="只读原话、表达提示与改稿差异")
+    assess_style.add_argument("id")
+    proposal = sub.add_parser("style-propose", help="保存有原话依据的待确认候选")
+    proposal.add_argument("id")
+    proposal.add_argument("--file", type=Path, required=True)
+    decision = sub.add_parser("style-decide", help="按本人明确决定接受、拒绝或停用")
+    decision.add_argument("id")
+    decision.add_argument("--decision", choices=("accept", "reject", "retire"), required=True)
+    decision.add_argument("--note", required=True)
+    decision.add_argument("--confirmed", action="store_true")
     for command in (info, edit, talk, material, study):
         command.add_argument("id")
     args = cli.parse_args()
+    if args.cmd == "style-capture":
+        if args.take:
+            if any((args.source, args.origin, args.episode, args.baseline_file)):
+                cli.error("--take 沿用原始记录，不能重新声明来源或基线")
+            return style.capture_take(ROOT, args.take)
+        if not args.source or not args.origin:
+            cli.error("--file 需要 --source 和 --origin")
+        return style.capture(ROOT, read(args.file), args.source, args.origin, args.episode,
+                             read(args.baseline_file) if args.baseline_file else None)
+    if args.cmd == "style-list":
+        return style.listing(ROOT)
+    if args.cmd == "style-inspect":
+        return style.evaluate_sample(ROOT, args.id)
+    if args.cmd == "style-propose":
+        return style.propose(ROOT, args.id, json.loads(read(args.file)))
+    if args.cmd == "style-decide":
+        return style.decide(ROOT, args.id, args.decision, args.confirmed, args.note)
     if args.cmd == "reference":
         return add_reference(ROOT, args.id, json.loads(read(args.file)))
     if args.cmd == "learn":
@@ -343,7 +381,15 @@ def main():
     if args.cmd == "brief":
         return brief(ROOT, p, args.query)
     if args.cmd == "rehearse":
-        return rehearse(p, read(args.spoken), args.baseline, args.source)
+        result = rehearse(p, read(args.spoken), args.baseline, args.source)
+        if args.source in {"author", "recorded"}:
+            # The rehearsal archive is already safe; a capture issue must not
+            # lose it or falsely claim that style material was saved.
+            try:
+                result["style_sample"] = style.capture_take(ROOT, p.name + "/" + result["version"])
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                result["style_capture_error"] = str(exc)
+        return result
     raw, plan = read(args.script), json.loads(read(args.plan))
     if not args.save_against:
         return evaluate(ROOT, p, raw, plan, args.require_review)
