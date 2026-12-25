@@ -11,6 +11,7 @@ import creator as ws
 import craft
 import creative_research as creative
 import style_learning as style
+import writing_quality as quality
 from editorial import assess, compare, metrics, similarity
 from narration import clean, script_lines
 from lint_script import inspect
@@ -151,6 +152,8 @@ def brief(root, p, query, problems=()):
                 **ranking, style_profile=style.profile(root, title + " " + query),
                 creative_research=creative.find(root, title + " " + query, problems, reference_items),
                 story_choices=craft.AXES, review_prompts=craft.PROMPTS,
+                quality_contract=dict(dimensions=quality.DIMENSIONS, roles=sorted(quality.ROLES),
+                                      modes=sorted(quality.MODES), cases=quality.cases(root)),
                 story_counts=craft.diversity({"story": {}}, history)["counts"],
                 version=ws.fingerprints(p, "script.md"),
                 read_next=["research.md", "discussion.md", "decisions.md", "outline.md", "context.md"],
@@ -204,7 +207,7 @@ def check_plan(p, plan, lines):
     return notes
 
 
-def evaluate(root, p, script, plan, strict=False):
+def evaluate(root, p, script, plan, strict=False, quality_required=False, baseline_case=None):
     lines = script_lines(script)
     warnings = check_plan(p, plan, lines) + inspect(script)
     creative_uses = creative.plan_uses(root, script, plan)
@@ -221,15 +224,22 @@ def evaluate(root, p, script, plan, strict=False):
     chosen = next(a for a in plan["angles"] if a["id"] == plan["selected"])
     story = craft.diversity(craft.structure(lines, chosen), history)
     warnings.extend(story["warnings"])
-    if strict and set(chosen.get("story", {})) != set(craft.AXES):
+    if (strict or quality_required) and set(chosen.get("story", {})) != set(craft.AXES):
         raise ValueError("请为选中切入点填写完整的 story 结构")
-    review = craft.review(lines, plan, strict)
+    # The v0.8 editorial contract supersedes the older seven review fields.
+    # If a legacy review is supplied, do not ignore its unresolved findings.
+    if quality_required and "reviews" not in plan and not strict:
+        review = dict(status="superseded_by_quality", pending=[])
+    else:
+        review = craft.review(lines, plan, strict or quality_required)
+    baseline = quality.get_case(root, baseline_case)["script"] if baseline_case else read(p / "script.md")
+    quality_report = quality.evaluate(script, plan, baseline, quality_required, rejected=bool(baseline_case))
     warnings.extend(f"第 {i} 句超过字幕 32 字限制" for i, line in enumerate(lines, 1) if len(line) > 32)
     stats = metrics(lines)
     count = stats["characters"]
     return dict(**stats, estimated_seconds=[round(count/5.5), round(count/4)],
                 warnings=warnings, narrative=story, desk=review, point=plan["point"], selected=plan["selected"],
-                creative_uses=creative_uses,
+                creative_uses=creative_uses, quality=quality_report,
                 why=plan["why"], note="已检查引用位置和编号，仍需逐条核实来源是否支持判断。")
 
 
@@ -264,10 +274,13 @@ def archive(p, prefix, raw, report, update=False):
     return stem
 
 
-def save_draft(root, p, raw, plan, expected, strict=False):
+def save_draft(root, p, raw, plan, expected, strict=False, quality_required=False, baseline_case=None, candidate_only=False):
     if ws.fingerprints(p, "script.md") != expected:
         raise ValueError("底稿或资料已变化，重新读取 brief 再合并")
-    report = evaluate(root, p, raw, plan, strict)
+    report = evaluate(root, p, raw, plan, strict, quality_required, baseline_case)
+    if candidate_only:
+        stem = archive(p, "candidate", raw, dict(plan=plan, review=report))
+        return dict(version=stem, candidate_only=True, review=report, approval=ws.approved(p, ws.check(p), "script.md"))
     notes = read(p / "script-notes.md")
     stem = archive(p, "ai", raw, dict(plan=plan, review=report), update=True)
     section = [f"## {stem} · {plan['point']}", plan["why"]]
@@ -329,6 +342,23 @@ def main():
     edit.add_argument("--script", type=Path, required=True)
     edit.add_argument("--save-against", type=Path, help="使用写稿前保存的 brief JSON 更新当前稿")
     edit.add_argument("--require-review", action="store_true", help="检查完整叙事标签和七项审稿意见")
+    edit.add_argument("--require-quality", action="store_true", help="检查 v0.8 质量复核；覆盖当前稿时默认开启")
+    edit.add_argument("--draft-only", action="store_true", help="只归档候选稿，不覆盖当前稿、不创建方法应用")
+    edit.add_argument("--baseline-case", help="已被否定的私有失败案例，强制重写")
+    qi = sub.add_parser("quality-inspect", help="只读逐句定位、稿件哈希及质量提示")
+    qi.add_argument("--script", type=Path, required=True)
+    qi.add_argument("--plan", type=Path)
+    qi.add_argument("--baseline", type=Path)
+    qi.add_argument("--baseline-case")
+    qc = sub.add_parser("quality-case", help="私有保存真实失败稿和实际反馈，不进入个人风格")
+    qc.add_argument("id")
+    qc.add_argument("--script", type=Path, required=True)
+    qc.add_argument("--feedback", required=True)
+    qc.add_argument("--source", choices=("ai", "author", "unknown"), required=True)
+    qc.add_argument("--problem", action="append", choices=quality.PROBLEMS, required=True)
+    sub.add_parser("quality-cases")
+    qs = sub.add_parser("quality-show")
+    qs.add_argument("id")
     study = sub.add_parser("reference")
     study.add_argument("--file", type=Path, required=True)
     training = sub.add_parser("learn")
@@ -373,6 +403,18 @@ def main():
     for command in (info, edit, talk, material, study):
         command.add_argument("id")
     args = cli.parse_args()
+    if args.cmd == "quality-inspect":
+        if args.baseline and args.baseline_case:
+            cli.error("只能选择一种底稿来源")
+        baseline = (quality.get_case(ROOT, args.baseline_case)["script"] if args.baseline_case
+                    else read(args.baseline) if args.baseline else "")
+        return quality.inspect_candidate(read(args.script), json.loads(read(args.plan)).get("evidence", []) if args.plan else [], baseline)
+    if args.cmd == "quality-case":
+        return quality.capture_case(ROOT, args.id, read(args.script), args.feedback, args.source, args.problem)
+    if args.cmd == "quality-cases":
+        return quality.cases(ROOT)
+    if args.cmd == "quality-show":
+        return quality.get_case(ROOT, args.id)
     if args.cmd in ("creative-study", "creative-method", "creative-apply", "creative-feedback"):
         fn = {"creative-study": creative.study, "creative-method": creative.method,
               "creative-apply": creative.apply, "creative-feedback": creative.feedback}[args.cmd]
@@ -423,12 +465,15 @@ def main():
                 result["style_capture_error"] = str(exc)
         return result
     raw, plan = read(args.script), json.loads(read(args.plan))
+    if args.draft_only and not args.save_against:
+        cli.error("--draft-only 需要 --save-against 才能归档")
     if not args.save_against:
-        return evaluate(ROOT, p, raw, plan, args.require_review)
+        return evaluate(ROOT, p, raw, plan, args.require_review, args.require_quality, args.baseline_case)
     snapshot = json.loads(read(args.save_against))
     if not isinstance(snapshot, dict) or snapshot.get("episode_id") != p.name:
         raise ValueError("请提供本期写作简报")
-    return save_draft(ROOT, p, raw, plan, snapshot.get("version"), args.require_review)
+    return save_draft(ROOT, p, raw, plan, snapshot.get("version"), args.require_review,
+                      args.require_quality or not args.draft_only, args.baseline_case, args.draft_only)
 
 
 if __name__ == "__main__":

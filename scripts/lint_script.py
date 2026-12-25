@@ -68,7 +68,7 @@ def spoken_sentences(text):
 
 
 def repeated_phrases(sentences):
-    """Find exact repeated Chinese fragments in three distinct sentences.
+    """Find repeated fragments in three sentences, or long distant echoes.
 
     Keep the longest fragment per occurrence group, avoid a flood of nested
     n-grams, and limit the number of suggestions. Not semantic deduplication.
@@ -80,7 +80,8 @@ def repeated_phrases(sentences):
                 for offset in range(len(run) - size + 1):
                     occurrences[run[offset:offset + size]].add(index)
     candidates = sorted(
-        ((phrase, hits) for phrase, hits in occurrences.items() if len(hits) >= 3),
+        ((phrase, hits) for phrase, hits in occurrences.items()
+         if len(hits) >= 3 or (len(hits) == 2 and len(phrase) >= 9 and max(hits)-min(hits) >= 4)),
         key=lambda item: (-len(item[0]), -len(item[1]), item[0]),
     )
     selected = []
@@ -125,7 +126,7 @@ def inspect(text, max_chars=55):
             transitions.append(index)
 
     if len(caveats) >= 3 and (
-        len(caveats) >= 5 or len(caveats) / len(sentences) >= .15
+        len(caveats) >= 4 or len(caveats) / len(sentences) >= .15
     ):
         lines.append(f"第 {locations(sentences, caveats)} 行：限定语集中（{len(caveats)}/{len(sentences)} 句），"
                      "检查是否能删去非必要支线、合并重复说明；不可删掉会改变结论的限定")

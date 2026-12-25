@@ -25,12 +25,14 @@
 | 研究优秀创作者、解决表达问题、方法应用及反馈复盘 | creative-research |
 | 一起讨论、挑战观点、采访 | content-discussion |
 | 整理大纲、写稿、润色、校准个人风格 | video-script |
+| 稿件被否定、实质重写、独立编辑复核与质量验收 | writing-quality |
 | 真人整段录音、配音试听、本人音色、校时 | voice-studio |
 | 分镜、预览、本地动画导出 | motion-studio |
 
 ## 文案优先
-- 收到初稿、改稿、文案研究或试讲反馈时，先读 .agents/skills/video-script/SKILL.md 和 docs/CONTENT.md。让对话中的 Agent 负责写作，使用 scripts/content.py 查本人素材、比较最近十期叙事、核对依据并保留版本。新版完整推荐稿按观众、技术核查、编辑三轮复核，保存前用 edit --require-review 验证引用和未决项。已有稿或只想讨论时不要求补表。
+- 收到初稿、改稿、文案研究或试讲反馈时，先读 .agents/skills/video-script/SKILL.md 和 docs/CONTENT.md。让对话中的 Agent 负责写作，使用 scripts/content.py 查本人素材、比较最近十期叙事、核对依据并保留版本。新版完整推荐稿按观众、技术核查、编辑三轮复核，保存前用 edit --require-quality 验证引用、未决项和最终版本质量记录。已有稿或只想讨论时不要求补表。
 - 创作遇到具体表达困难、已有研究仅有弱证据或叙事重复时，按 .agents/skills/creative-research/SKILL.md 和 docs/CREATIVE-RESEARCH.md 主动检索、按条件研究新的公开作品；不可声称访问了未访问的作品。引用方法只用于讲法，不作为技术证据。真实应用及反馈绑定实际稿件；不伪造观众或因果。
+- 完整推荐稿或用户否定旧稿时必须读 .agents/skills/writing-quality/SKILL.md。先决定是否重构论证；按实际宿主能力独立冷读或诚实自审。编辑门禁未过只保存候选，不覆盖当前稿；用户不需要填表。
 - 先找本期独有的一处事实或动作，再决定讲法。默认交一篇可以直接试讲的推荐稿。只写稿时不要求用户挑美术风格或先制作样片。
 - 已选定切入点时直接沿用。文案切入点和导演的画面方案无需相乘。每条片保持统一视觉审美。
 - 没有用户许可，不把私有素材或试讲内容写入公共示例、提交到 Git 或发往语音服务。长期保存个人规则需要本人明确确认。用户明确提供的本人稿件、真实试讲文字与具体创作反馈，按 docs/STYLE-LEARNING.md 由 Agent 自动私有归档（用户不要求整理文件）；不保存无关对话，尊重不留存要求。
