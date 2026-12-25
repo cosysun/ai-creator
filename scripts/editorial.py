@@ -27,7 +27,7 @@ def assess(lines, recent=(), evidence=()):
             warnings.append(f"收尾与 {item['id']} 接近，考虑改用具体行动或留下判断")
     for i, line in enumerate(lines):
         current = clean(line)
-        if re.search(r"我(自己|亲自|上周|之前|刚刚|昨天|最近)?(现在用.{1,10}有一个习惯|平时会|习惯|实测|测试了|试了|做了|发现|用过|用了|亲身|踩过)", line):
+        if re.search(r"我(自己|亲自|上周|之前|刚刚|昨天|最近|曾经)?(熬夜学|熬夜研究|现在用.{1,10}有一个习惯|平时会|习惯|实测|测试了|试了|做了|发现|用过|用了|亲身|踩过)", line):
             if not any(x["kind"] == "personal" and x["quote"] in line for x in evidence):
                 warnings.append(f"第 {i+1} 句有第一人称经历，请核对本人原话或改成假设")
         if re.search(r"一定能|绝对不会|百分之百|100%|彻底解决|永远不会", line):

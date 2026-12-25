@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import creator as ws
 import content
 import editorial
+import studio
 
 
 class ContentTests(unittest.TestCase):
@@ -65,6 +66,17 @@ class ContentTests(unittest.TestCase):
         self.assertTrue(any("开场" in x for x in notes))
         self.assertTrue(any("第一人称" in x for x in notes))
         self.assertTrue(any("相近" in x for x in notes))
+
+    def test_oral_lint_reaches_content_and_studio_review(self):
+        bad = (ROOT / "tests/fixtures/oral_audit_failure.md").read_text(encoding="utf-8")
+        raw = self.raw + "\n" + bad
+        report = content.evaluate(self.root, self.p, raw, self.plan, strict=True)
+        self.assertTrue(any("限定语集中" in w for w in report["warnings"]))
+        self.assertEqual(report["desk"]["pending"], [])
+        (self.p / "script.md").write_text(raw, encoding="utf-8")
+        report = studio.review(self.p)
+        self.assertIn("审稿过程泄漏", str(report))
+        self.assertEqual(ws.approved(self.p, ws.read_state(self.p), "script.md"), "missing")
 
     def test_duplicate_angles_and_invalid_selection(self):
         a, b = self.plan["angles"]
