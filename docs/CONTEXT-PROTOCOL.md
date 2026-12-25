@@ -40,3 +40,7 @@
 ## v0.6 双轨学习
 
 个人素材与候选均位于 Git 忽略的 knowledge/private/；完整协议见 [STYLE-LEARNING.md](STYLE-LEARNING.md)。明确提供的材料可归档为私有样本；归档、检查、候选、接受/拒绝及停用分离。候选绑定原句和材料指纹，决定绑定候选指纹；证据变化不会沿用旧确认。brief 仅按标签召回有效已接受的个人规则与成长目标。这些学习操作不修改本期正文、研究或审批状态；旧版已确认素材继续可用。实际写稿改动仍走原有脚本审批失效规则。同一时刻仅一位 Agent 写私有记录。
+
+## v0.7 Creative Research
+
+公开初始研究位于 knowledge/creative-research/；后续研究、方法、试验、反馈位于知识库私有目录 creative-research/，不进入公共 Git。作品观察 ID 与指纹支撑方法；方法应用绑定实际稿件版本、正文原句与哈希；反馈绑定试验及稿件哈希。修订方法附新增观察或真实反馈依据，历史保留；新版不继承旧版效果次数。选填 plan.creative_uses，保存成功后归档试验，错误单独报告；不改变原审批。唯一规范见 [Creative Research](CREATIVE-RESEARCH.md)。

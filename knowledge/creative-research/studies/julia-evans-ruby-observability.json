@@ -1,0 +1,23 @@
+{
+  "id": "julia-evans-ruby-observability",
+  "data": {
+    "creator": "Julia Evans",
+    "work": "How to spy on a Ruby program",
+    "url": "https://jvns.ca/blog/2016/06/12/a-weird-system-call-process-vm-readv/",
+    "checked_on": "2026-12-25",
+    "work_key": "jvns.ca/blog/2016/06/12/a-weird-system-call-process-vm-readv",
+    "extends": null,
+    "observations": [
+      {
+        "id": "problem",
+        "access": "article",
+        "source_url": "https://jvns.ca/blog/2016/06/12/a-weird-system-call-process-vm-readv/",
+        "locator": "文章开头至 step 1: gdb",
+        "observed": "文章先提出想弄清正在运行的程序在做什么的具体需求，比较不同语言已有的诊断手段，再引出 Ruby 的诊断任务。",
+        "limitation": "只分析公开原文的开头与第一步过渡；不是视频、未验证技术工具今天的可用性或传播效果。"
+      }
+    ]
+  },
+  "fingerprint": "8c59c0eb2a7c136b1c3509d50de719b6fa08d2221ae29f054a829b99e51cc92e",
+  "recorded_at": "2026-12-25T06:53:17+00:00"
+}
