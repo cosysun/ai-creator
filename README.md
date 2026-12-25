@@ -1,4 +1,4 @@
-# ai-creator v0.6.0-preview
+# ai-creator v0.7.0-preview
 
 **从一篇可以直接试讲的稿子开始** · [使用手册](docs/CONTENT.md) · [周报示范稿](examples/writing/report.md) · [切入点与证据](examples/writing/plan.json)
 
@@ -22,6 +22,12 @@
 ## 个性化创作与持续成长（v0.6）
 
 直接把自己改过的稿、真人试讲字幕或具体意见交给 Agent，不必额外整理数据。本人改稿/试讲自动索引，表达检查只提示具体问题；个人特色/偏好与成长目标分别评估。只有明确确认某项候选后才会在相关后续写稿中召回。不从 AI 稿、克隆音色或外部作品推导本人偏好。所有记录留在本地私有知识库，可拒绝、停用并追踪证据。详见[使用指南](docs/STYLE-LEARNING.md)。
+
+## Creative Research：创作方法研究（v0.7）
+
+直接提出一个表达难点，例如“怎么把 Attention 讲得更直观”。Agent 按开场、结构、理解成本、视觉解释等问题检索既有方法；有必要且具备公开来源访问时主动研究新作品。观察与方法分开，注明来源及访问类型，使用自己的案例。真实应用绑定稿件版本，复盘时只记录有出处的反馈与限制，必要时更新方法，避免把播放量当作因果证明。
+
+内置两条核对过的公开文章方法，现有参考及个人风格库兼容。详情见 [Creative Research 指南](docs/CREATIVE-RESEARCH.md)。Claude Code 已有工作区可重新运行 install.py 发现新 Skill。
 
 ## 需要视频时
 
@@ -92,7 +98,7 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ## 项目布局
 - AGENTS.md：跨 Agent 规则；CLAUDE.md：薄兼容入口。
-- .agents/skills/：6 个自研 Skill，单一规范源。
+- .agents/skills/：7 个自研 Skill，单一规范源。
 - knowledge/：长期设定与经确认经验；inbox/：灵感。
 - templates/episode/：工程模板；episodes/：个人创作工程（默认 Git 忽略）。
 - scripts/：工作空间命令及可选语音、渲染入口；tests/：离线验收；docs/：使用、设计细节、来源及实机清单。

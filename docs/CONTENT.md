@@ -151,3 +151,7 @@ learn 只读指定版本，忽略克隆及未知来源，按工程去重。忽�
 ## v0.6 个人风格与表达成长
 
 日常写作无需用户整理材料。收到明确的作者稿、改稿、真实口播或具体反馈时，由 Agent 通过 [双轨学习指南](STYLE-LEARNING.md) 自动私有归档。rehearse 仍保留旧版本，并自动索引来源为 author/recorded 的记录。brief 新增 style_profile，个人特色/偏好与已确认的成长目标分别召回；未确认候选永远不自动进入写稿。原有 material、learn 和版本规则兼容旧工程。以具体原话、质量分析和适用场景提出候选，拒绝或停用保留历史，事实和内容审批不变。
+
+## v0.7 创作方法研究
+
+在已有选题/写稿过程中，brief 可带 --problem，creative_research 字段提供按表达问题与主题检索的方法、证据类型、参考局限与历史真实反馈。需要新研究时由 Agent 主动访问公开来源，并用 creative-study / creative-method 留档，旧参考保持兼容。只有真正采用的方法才在 plan.creative_uses 记录正文引句和原创迁移；保存成功后建立版本绑定的试验。按真实反馈复盘，必要时修订方法（不把播放量或 AI 自评视为有效验证）。详见 [Creative Research](CREATIVE-RESEARCH.md)。不改变原有事实核查和审批。

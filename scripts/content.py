@@ -9,6 +9,7 @@ import tempfile
 
 import creator as ws
 import craft
+import creative_research as creative
 import style_learning as style
 from editorial import assess, compare, metrics, similarity
 from narration import clean, script_lines
@@ -141,12 +142,14 @@ def recent(root, skip):
     return sorted(result, key=lambda x: (x["approved_at"], x["id"]), reverse=True)[:10]
 
 
-def brief(root, p, query):
+def brief(root, p, query, problems=()):
     title = ws.check(p)["title"]
     history = recent(root, p.name)
-    ranking = craft.rank_methods(methods(root), title + " " + query)
+    reference_items = methods(root)
+    ranking = craft.rank_methods(reference_items, title + " " + query)
     return dict(episode_id=p.name, title=title, recent=history, materials=matches(root, title + " " + query),
                 **ranking, style_profile=style.profile(root, title + " " + query),
+                creative_research=creative.find(root, title + " " + query, problems, reference_items),
                 story_choices=craft.AXES, review_prompts=craft.PROMPTS,
                 story_counts=craft.diversity({"story": {}}, history)["counts"],
                 version=ws.fingerprints(p, "script.md"),
@@ -204,6 +207,7 @@ def check_plan(p, plan, lines):
 def evaluate(root, p, script, plan, strict=False):
     lines = script_lines(script)
     warnings = check_plan(p, plan, lines) + inspect(script)
+    creative_uses = creative.plan_uses(root, script, plan)
     seen = {}
     for i, line in enumerate(lines, 1):
         key = clean(line)
@@ -225,6 +229,7 @@ def evaluate(root, p, script, plan, strict=False):
     count = stats["characters"]
     return dict(**stats, estimated_seconds=[round(count/5.5), round(count/4)],
                 warnings=warnings, narrative=story, desk=review, point=plan["point"], selected=plan["selected"],
+                creative_uses=creative_uses,
                 why=plan["why"], note="已检查引用位置和编号，仍需逐条核实来源是否支持判断。")
 
 
@@ -279,7 +284,10 @@ def save_draft(root, p, raw, plan, expected, strict=False):
         if (p / "script-notes.md").read_bytes() == new_notes:
             swap(p / "script-notes.md", (p/"versions"/stem/"previous-script-notes.md").read_bytes())
         raise
-    return dict(version=stem, review=report, approval=ws.approved(p, ws.check(p), "script.md"))
+    result = dict(version=stem, review=report, approval=ws.approved(p, ws.check(p), "script.md"))
+    if report["creative_uses"]:
+        result["creative_trials"] = creative.apply_plan(root, p.name, stem, report["creative_uses"])
+    return result
 
 
 def learn(root, selectors):
@@ -315,6 +323,7 @@ def main():
     sub = cli.add_subparsers(dest="cmd", required=True)
     info = sub.add_parser("brief")
     info.add_argument("--query", default="")
+    info.add_argument("--problem", action="append", choices=creative.PROBLEMS, default=[])
     edit = sub.add_parser("edit")
     edit.add_argument("--plan", type=Path, required=True)
     edit.add_argument("--script", type=Path, required=True)
@@ -350,9 +359,32 @@ def main():
     decision.add_argument("--decision", choices=("accept", "reject", "retire"), required=True)
     decision.add_argument("--note", required=True)
     decision.add_argument("--confirmed", action="store_true")
+    for action in ("creative-study", "creative-method", "creative-apply", "creative-feedback"):
+        cmd = sub.add_parser(action)
+        cmd.add_argument("id")
+        cmd.add_argument("--file", type=Path, required=True)
+    discovery = sub.add_parser("creative-find", help="按表达问题和主题检索方法")
+    discovery.add_argument("--query", default="")
+    discovery.add_argument("--problem", choices=creative.PROBLEMS, action="append", default=[])
+    sub.add_parser("creative-library", help="查看作品、方法和实际应用记录")
+    show = sub.add_parser("creative-show")
+    show.add_argument("kind", choices=creative.KINDS)
+    show.add_argument("id")
     for command in (info, edit, talk, material, study):
         command.add_argument("id")
     args = cli.parse_args()
+    if args.cmd in ("creative-study", "creative-method", "creative-apply", "creative-feedback"):
+        fn = {"creative-study": creative.study, "creative-method": creative.method,
+              "creative-apply": creative.apply, "creative-feedback": creative.feedback}[args.cmd]
+        result = fn(ROOT, args.id, json.loads(read(args.file)))
+        return dict(id=result["id"], fingerprint=result["fingerprint"], private=True,
+                    **({"script_sha": result["data"]["script_sha"]} if "script_sha" in result["data"] else {}))
+    if args.cmd == "creative-find":
+        return creative.find(ROOT, args.query, args.problem, methods(ROOT))
+    if args.cmd == "creative-library":
+        return creative.library(ROOT)
+    if args.cmd == "creative-show":
+        return creative.payload(ROOT, args.kind, args.id)
     if args.cmd == "style-capture":
         if args.take:
             if any((args.source, args.origin, args.episode, args.baseline_file)):
@@ -379,7 +411,7 @@ def main():
     p = ws.episode(ROOT, args.id)
     ws.check(p)
     if args.cmd == "brief":
-        return brief(ROOT, p, args.query)
+        return brief(ROOT, p, args.query, args.problem)
     if args.cmd == "rehearse":
         result = rehearse(p, read(args.spoken), args.baseline, args.source)
         if args.source in {"author", "recorded"}:

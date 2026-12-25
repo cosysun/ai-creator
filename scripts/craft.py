@@ -100,12 +100,22 @@ def validate_reference(item):
     if not isinstance(item.get("tags"), list) or not item["tags"] or not all(
             isinstance(t, str) and clean(t) for t in item["tags"]):
         raise ValueError("参考作品需要 tags")
-    url = urlsplit(item["url"])
+    return reference_key(item["url"])
+
+
+def reference_key(raw):
+    """Canonical work identity shared by legacy references and Creative Research."""
+    if not isinstance(raw, str):
+        raise ValueError("需要公开 HTTPS 作品链接")
+    url = urlsplit(raw)
     if url.scheme != "https" or not url.hostname or url.username is not None or any(
-            c.isspace() for c in item["url"]):
+            c.isspace() for c in raw):
         raise ValueError("需要公开 HTTPS 作品链接")
     if url.hostname in ("www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"):
-        video = url.path.strip("/") if url.hostname == "youtu.be" else parse_qs(url.query).get("v", [""])[0]
+        video = url.path.strip("/") if url.hostname == "youtu.be" else (
+            url.path.split("/")[2] if re.fullmatch(r"/(?:shorts|live|embed)/[a-zA-Z0-9_-]{11}/?", url.path)
+            else parse_qs(url.query).get("v", [""])[0]
+        )
         if not re.fullmatch("[a-zA-Z0-9_-]{11}", video):
             raise ValueError("请提供 YouTube 单条视频链接")
         return "youtube:" + video
