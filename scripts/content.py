@@ -12,6 +12,7 @@ import craft
 import creative_research as creative
 import style_learning as style
 import writing_quality as quality
+import editorial_desk as desk
 from editorial import assess, compare, metrics, similarity
 from narration import clean, script_lines
 from lint_script import inspect
@@ -154,6 +155,7 @@ def brief(root, p, query, problems=()):
                 story_choices=craft.AXES, review_prompts=craft.PROMPTS,
                 quality_contract=dict(dimensions=quality.DIMENSIONS, roles=sorted(quality.ROLES),
                                       modes=sorted(quality.MODES), cases=quality.cases(root)),
+                editorial_desk=dict(roles=desk.ROLES, records=[dict(id=r["id"],role=r["data"]["role"],script_sha=r["data"]["script_sha"]) for r in desk.listing(p,"requests")]),
                 story_counts=craft.diversity({"story": {}}, history)["counts"],
                 version=ws.fingerprints(p, "script.md"),
                 read_next=["research.md", "discussion.md", "decisions.md", "outline.md", "context.md"],
@@ -234,12 +236,13 @@ def evaluate(root, p, script, plan, strict=False, quality_required=False, baseli
         review = craft.review(lines, plan, strict or quality_required)
     baseline = quality.get_case(root, baseline_case)["script"] if baseline_case else read(p / "script.md")
     quality_report = quality.evaluate(script, plan, baseline, quality_required, rejected=bool(baseline_case))
+    desk_report = desk.evaluate(p, script, plan, quality_required, high_risk=bool(baseline_case or (plan.get("quality") or {}).get("mode") == "rewrite"))
     warnings.extend(f"第 {i} 句超过字幕 32 字限制" for i, line in enumerate(lines, 1) if len(line) > 32)
     stats = metrics(lines)
     count = stats["characters"]
     return dict(**stats, estimated_seconds=[round(count/5.5), round(count/4)],
                 warnings=warnings, narrative=story, desk=review, point=plan["point"], selected=plan["selected"],
-                creative_uses=creative_uses, quality=quality_report,
+                creative_uses=creative_uses, quality=quality_report, editorial_desk=desk_report,
                 why=plan["why"], note="已检查引用位置和编号，仍需逐条核实来源是否支持判断。")
 
 
@@ -359,6 +362,23 @@ def main():
     sub.add_parser("quality-cases")
     qs = sub.add_parser("quality-show")
     qs.add_argument("id")
+    dr = sub.add_parser("desk-open", help="创建只含候选稿和受众的独立冷读包")
+    dr.add_argument("id")
+    dr.add_argument("request")
+    dr.add_argument("--script", type=Path, required=True)
+    dr.add_argument("--role", choices=desk.ROLES, required=True)
+    dr.add_argument("--audience", required=True)
+    dr.add_argument("--prior-review")
+    ds = sub.add_parser("desk-submit", help="归档实际编辑返回的意见与宿主回执")
+    ds.add_argument("id")
+    ds.add_argument("review")
+    ds.add_argument("--file", type=Path, required=True)
+    dl = sub.add_parser("desk-list")
+    dl.add_argument("id")
+    dv = sub.add_parser("desk-show")
+    dv.add_argument("id")
+    dv.add_argument("kind", choices=("requests", "reviews"))
+    dv.add_argument("record")
     study = sub.add_parser("reference")
     study.add_argument("--file", type=Path, required=True)
     training = sub.add_parser("learn")
@@ -403,6 +423,16 @@ def main():
     for command in (info, edit, talk, material, study):
         command.add_argument("id")
     args = cli.parse_args()
+    if args.cmd.startswith("desk-"):
+        p = ws.episode(ROOT, args.id)
+        ws.check(p)
+        if args.cmd == "desk-open":
+            return desk.request(p, args.request, read(args.script), args.role, args.audience, args.prior_review)
+        if args.cmd == "desk-submit":
+            return desk.submit(p, args.review, json.loads(read(args.file)))
+        if args.cmd == "desk-show":
+            return desk.get(p, args.kind, args.record)
+        return {k: desk.listing(p, k) for k in ("requests", "reviews")}
     if args.cmd == "quality-inspect":
         if args.baseline and args.baseline_case:
             cli.error("只能选择一种底稿来源")

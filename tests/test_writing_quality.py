@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import content as c
 import creator as ws
 import writing_quality as q
+import editorial_desk as desk
 
 
 class QualityTests(unittest.TestCase):
@@ -114,6 +115,15 @@ class QualityTests(unittest.TestCase):
         self.plan["quality"].update(mode="rewrite", changes=[dict(kind="replace_argument",
              before="另一个团队发布了安全通报。", after="咱们这周投没投广告，表里压根没写。",
              reason="从不相干的安全事件改为直接展示缺乏因果证据的任务")])
+        with self.assertRaisesRegex(ValueError, "独立批判性复核"):
+            self.save(quality_required=True, baseline_case="old")
+        req=desk.request(self.p,"cold",self.raw,"critical-editor","周报读者")
+        desk.submit(self.p,"cold-result",dict(request_id="cold",request_fingerprint=req["fingerprint"],
+            script_sha=q.sha(self.raw),source="manual",identity="合成测试编辑",host="fixture",
+            run_ref="fixture-only",thesis="证据与原因区分",challenge="广告未必不存在，只是不能证明因果",
+            challenge_quote="咱们这周投没投广告，表里压根没写。",keep="复算增幅与原题对照",
+            keep_quote="涨了四分之一",issues=[]))
+        self.plan["editorial_desk"]={"reviews":["cold-result"]}
         result = self.save(quality_required=True, baseline_case="old")
         self.assertEqual(result["review"]["quality"]["status"], "review_record_complete")
         self.assertEqual(result["approval"], "missing")

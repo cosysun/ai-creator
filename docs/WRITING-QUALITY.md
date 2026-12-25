@@ -42,3 +42,6 @@ python3 scripts/content.py edit <id> --script candidate.md --plan plan.json --re
 ## 验证边界
 
 质量门禁验证字段、引句、句段覆盖、失败底稿版本、未处理提示和真实声明的完整性。表面相似度是诊断，不是写作评分。工具无法自动验证语义深度、论据充分性、编辑身份或真实观众效果。应以同题盲评（不看模型来源）、不同选题、用户真实改稿和试讲做迭代；测试通过不能代替这一验收。
+
+## v0.9 独立编辑部
+参见 [EDITORIAL-DESK.md](EDITORIAL-DESK.md)。被否定稿/结构性重写须有独立批判性回执；无能力时只归档候选。普通稿自审保持兼容。实际委派必须通过 desk-submit 保存回执，不能只填 reviewer.mode。

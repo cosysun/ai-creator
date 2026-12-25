@@ -158,3 +158,6 @@ learn 只读指定版本，忽略克隆及未知来源，按工程去重。忽�
 
 ## v0.8 质量门禁
 参见 [WRITING-QUALITY.md](WRITING-QUALITY.md)。普通 edit 保持只读；完整推荐稿覆盖正文前必须有当前哈希的质量记录；--draft-only 只归档中间候选。
+
+## v0.9 编辑部协作
+参见 [EDITORIAL-DESK.md](EDITORIAL-DESK.md)。主 Agent 按需调用原生角色；被否定稿/实质重写用当前稿的独立批判性回执及问题复核链，普通稿可自审。
