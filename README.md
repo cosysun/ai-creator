@@ -111,3 +111,6 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ### v0.8 写作质量（Preview）
 新增 [Writing Quality](docs/WRITING-QUALITY.md)：否定稿实质重写、逐段论证复核、独立编辑协议与自审回退、绑定正文版本的质量门禁及私有失败案例。测试验证流程与完整性，不证明文案质量。
+
+### v0.9 AI Native 创作编辑部（Preview）
+[Editorial Desk](docs/EDITORIAL-DESK.md) 提供 Claude Code、OpenCode、Codex 原生编辑角色和版本绑定的冷读、问题清单、独立复核回执。按风险选择角色，不固定流程；旧重大问题不能被跳过，失败稿缺独立批判性复核只能保存候选。

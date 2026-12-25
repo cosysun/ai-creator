@@ -4,7 +4,7 @@ description: 为 AI 科普起草一篇能直接试讲的中文口播，研究参
 ---
 # Content Studio
 
-由当前对话中的 Agent 负责研究、判断和写作。脚本做本地检索、检查与留档。读 .agents/skills/writing-quality/SKILL.md、docs/CONTENT.md、docs/STYLE-LEARNING.md、docs/CREATIVE-RESEARCH.md 和 knowledge/writing-style.md、editorial-principles.md。不要让用户填写表格、整理 JSON 或执行归档命令。
+由当前对话中的 Agent 负责研究、判断和写作。脚本做本地检索、检查与留档。读 .agents/skills/writing-quality/SKILL.md、.agents/skills/editorial-desk/SKILL.md、docs/CONTENT.md、docs/STYLE-LEARNING.md、docs/CREATIVE-RESEARCH.md 和 knowledge/writing-style.md、editorial-principles.md。不要让用户填写表格、整理 JSON 或执行归档命令。
 
 ## 动笔前
 - 用户只想聊选题时停在讨论。明确要稿时主动完成一轮编辑，只在缺少会改变主张的关键信息时问问题。无工程权限时直接交稿，不宣称已保存。
@@ -36,7 +36,7 @@ description: 为 AI 科普起草一篇能直接试讲的中文口播，研究参
 
 ## 完整稿分三轮复核
 
-优先在宿主实际支持且获准时调用独立编辑 Agent 冷读、反驳和复核；否则当前 Agent 逐轮换视角并声明自审。先尝试反驳再改稿，别先给出通过结论。v0.8 记录在 plan.quality.checks 中（不重复填写旧七项 reviews）；旧方案诊断可沿用 reviews。样例见 examples/tokenizer/quality-plan.json。没有实际调用或真人反馈，不能声称有真人观众、独立评委或多个模型参与。
+按 editorial-desk 主动发现宿主独立编辑能力并使用版本绑定冷读包；普通稿无能力时可自审，被否定稿或实质重写无独立批判性回执只允许候选归档。先尝试反驳再改稿，别先给出通过结论。v0.8 记录在 plan.quality.checks 中（不重复填写旧七项 reviews）；旧方案诊断可沿用 reviews。样例见 examples/tokenizer/quality-plan.json。没有实际调用或真人反馈，不能声称有真人观众、独立评委或多个模型参与。
 
 - 观众轮先只读口播，不看选题说明。截出前五秒，写出想继续听的具体原因、第一处听不懂的词、听完能向谁转述什么。覆盖吸引力、理解成本、分享价值。
 - 技术轮回到 F、D 编号和原始材料，挑出最容易出错的一句，尝试找反例。区分示意、事实、亲历和建议。未核实就删掉或收窄结论。覆盖技术准确性。

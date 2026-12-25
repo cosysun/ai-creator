@@ -8,7 +8,7 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ("creator", "topic-research", "creative-research", "writing-quality", "content-discussion", "video-script", "voice-studio", "motion-studio")
+CORE = ("creator", "topic-research", "creative-research", "writing-quality", "editorial-desk", "content-discussion", "video-script", "voice-studio", "motion-studio")
 
 
 def validate_skills(root):
