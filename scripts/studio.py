@@ -6,6 +6,7 @@ from difflib import unified_diff
 
 import creator as ws
 import director
+import film_qa as qa
 import minimax_voice as minimax
 from lint_script import inspect
 from editorial import assess
@@ -340,6 +341,19 @@ def render(p, args):
     dest = parent / identifier(args.output)
     if dest.exists() or dest.is_symlink():
         raise ValueError("导出目录已存在，请换新名称")
+    if args.final:
+        if not getattr(args, "keyframes", None) or not getattr(args, "maker", "").strip():
+            raise ValueError("需要 --keyframes 关键帧样张和 --maker 制作身份")
+        subject = dict(maker=args.maker, output=args.output, script=data["hashes"],
+                       audio=data["audio_sha256"], cues=cues, keyframes=digest(args.keyframes),
+                       design=stage_hash if stage else board)
+        expected = qa.packet(subject, qa.VISUAL)
+        receipt = parent / (args.output + "-visual.json")
+        if getattr(args, "prepare_review", False):
+            return qa.prepare(receipt, expected)
+        visual = qa.validate(qa.read(receipt), expected, [args.maker])
+    elif getattr(args, "prepare_review", False):
+        raise ValueError("--prepare-review 需搭配 --final")
     engine = ROOT / "motion"
     cli = engine / "node_modules/.bin/remotion"
     if not stage and not cli.is_file():
@@ -394,7 +408,9 @@ def render(p, args):
                 take=args.take,
                 mode=data["mode"],
                 **{k: data[k] for k in ("provider", "model") if k in data},
-                final=args.final,
+                final=False, candidate=args.final,
+                **(dict(visual=visual, film_sha256=digest(d / "film.mp4"),
+                        srt_sha256=digest(d / "captions.srt")) if args.final else {}),
                 hashes=data["hashes"],
                 audio=data["audio_sha256"],
                 issues=data["issues"],
@@ -407,7 +423,7 @@ def render(p, args):
         d.rename(dest)
     return dict(
         file=str((dest / "film.mp4").relative_to(ROOT)),
-        preview=not args.final,
+        preview=not args.final, final=False, candidate=args.final,
         warnings=warnings,
         issues=data["issues"],
     )
@@ -440,11 +456,21 @@ def main():
     mode.add_argument("--board", type=Path)
     mode.add_argument("--stage", type=Path, help="本期自定义 .mjs 动画，将执行可信本地代码")
     export.add_argument("--final", action="store_true")
+    export.add_argument("--maker", default="")
+    export.add_argument("--keyframes", type=Path)
+    export.add_argument("--prepare-review", action="store_true")
+    for action in ("scan", "release"):
+        sub = cmds.add_parser(action)
+        sub.add_argument("id")
+        sub.add_argument("output")
     args = cli.parse_args()
     try:
         p = ws.episode(ROOT, args.id)
         ws.check(p)
-        if args.cmd == "review":
+        if args.cmd in ("scan", "release"):
+            dest = child(child(p, "exports"), identifier(args.output))
+            result = qa.finish(p, dest, args.cmd == "release")
+        elif args.cmd == "review":
             result = review(p, args.compare)
         elif args.cmd == "voice":
             result = record(p, args)

@@ -1,0 +1,115 @@
+"""Local review packets. A pass attests review, never inferred from a scan."""
+import hashlib
+import json
+import subprocess
+import shutil
+from pathlib import Path
+
+import creator as ws
+
+VISUAL = ["配音逐句试听", "构图层次与手机可读性", "视觉解释与叙事变化", "重音停顿与动作", "返工复核"]
+FILM = ["全片连续观看与逐句听校", "字幕断句错字与音画同步", "数字图表与事实", "遮挡安全区与闪烁", "节奏与视觉重复", "异常时间码逐项处置", "返工复核"]
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with ws.regular(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1048576), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read(path):
+    return json.loads(ws.regular(path).read_text(encoding="utf8"))
+
+
+def packet(subject, checks):
+    stamp = hashlib.sha256(json.dumps(subject, sort_keys=True).encode()).hexdigest()
+    return dict(subject=subject, fingerprint=stamp, reviewer="", run_ref="",
+                verdict="pending", issues=[], evidence=dict.fromkeys(checks, ""))
+
+
+def prepare(path, form):
+    with path.open("x", encoding="utf8") as out:
+        json.dump(form, out, ensure_ascii=False, indent=2)
+    return dict(review=str(path), status="pending")
+
+
+def validate(form, expected, excluded):
+    if not isinstance(form, dict) or any(form.get(k) != expected[k] for k in ("subject", "fingerprint")):
+        raise ValueError("审查对象不符或已变化，请重新送审")
+    if form.get("verdict") != "pass" or form.get("issues") != []:
+        raise ValueError("未通过审查，请处理遗留问题")
+    evidence = form.get("evidence")
+    if not isinstance(evidence, dict) or any(
+        not isinstance(x, str) or not x.strip()
+        for x in [form.get("reviewer"), form.get("run_ref"),
+                  *(evidence.get(k) for k in expected["evidence"])]
+    ):
+        raise ValueError("缺少审查身份、回执或逐项证据")
+    if form["reviewer"].strip().casefold() in {x.strip().casefold() for x in excluded}:
+        raise ValueError("必须由独立人员或 Agent 审查")
+    return form
+
+
+def scan(path):
+    path = str(Path(path).resolve(strict=True))
+    info = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration,width,height",
+        "-of", "json", path]))
+    streams = {s["codec_type"]: s for s in info["streams"]}
+    if not {"audio", "video"} <= streams.keys():
+        raise ValueError("缺少音轨或画面")
+    log = subprocess.run([
+        "ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-xerror", "-i", path,
+        "-map", "0:v:0", "-map", "0:a:0", "-vf",
+        "blackdetect=d=0.4,freezedetect=n=-50dB:d=3",
+        "-af", "silencedetect=n=-45dB:d=1.5", "-f", "null", "-"
+    ], capture_output=True, text=True, check=True).stderr
+    return dict(streams=streams, events=[line.split("] ", 1)[-1] for line in log.splitlines()
+                                         if any(k in line for k in ("black_start:", "freeze_", "silence_"))])
+
+
+def finish(p, dest, release=False):
+    meta = read(dest / "source.json")
+    if not meta.get("candidate") or meta["hashes"] != ws.fingerprints(p, "script.md") or (
+        ws.approved(p, ws.check(p), "script.md") != "valid"
+    ):
+        raise ValueError("需要已确认的当前稿及通过视觉审查的候选片")
+    film = dest / "film.mp4"
+    files = {name: sha(dest / name) for name in ("film.mp4", "captions.srt", "source.json")}
+    if files["film.mp4"] != meta["film_sha256"] or files["captions.srt"] != meta["srt_sha256"]:
+        raise ValueError("成片或字幕已变化")
+    review = dest / "film-review.json"
+    report = dest / "scan.json"
+    if not release:
+        result = scan(film)
+        if sha(film) != files["film.mp4"]:
+            raise ValueError("扫描期间影片变化")
+        if report.exists() or report.is_symlink():
+            raise ValueError("已有扫描记录")
+        ws.save_json(report, result)
+    files["scan.json"] = sha(report)
+    flags = [e for e in read(report)["events"] if "_start:" in e]
+    expected = packet(files, FILM + flags)
+    if not release:
+        return prepare(review, expected)
+    visual = meta["visual"]
+    validate(visual, packet(visual["subject"], VISUAL), [visual["subject"]["maker"]])
+    qa = validate(read(review), expected, [visual["subject"]["maker"], visual["reviewer"]])
+    if qa["run_ref"] == visual["run_ref"]:
+        raise ValueError("终审需要单独的回执")
+    output = dest / "approved.mp4"
+    with film.open("rb") as src, output.open("xb") as dst:
+        shutil.copyfileobj(src, dst)
+    if sha(output) != files["film.mp4"]:
+        output.unlink()
+        raise ValueError("交付文件变化")
+    meta.update(final=True, film_review=qa)
+    ws.save_json(dest / "source.json", meta)
+    return dict(file=str(output), final=True)
+
+
+if __name__ == "__main__":
+    import sys
+    print(json.dumps(scan(sys.argv[1]), ensure_ascii=False, indent=2))

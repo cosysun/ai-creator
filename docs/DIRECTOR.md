@@ -68,4 +68,4 @@ python3 scripts/studio.py render weekly-report take-one cut-v1 \
   --stage episodes/weekly-report/scenes/opening.mjs
 ```
 
-核对 `episodes/weekly-report/exports/cut-v1/film.mp4`。确认稿件、复核字幕且用户要求正式成片后，换输出名并加 `--final`。已有独立分镜仍能用 `--board`。全为默认逐句卡片的分镜仅用于校时。运行 `python3 -m unittest discover -s tests` 检查回归。
+核对 `episodes/weekly-report/exports/cut-v1/film.mp4`。确认稿件、复核字幕且用户要求正式成片后，换输出名并按 [视觉与终审](FILM-QA.md) 送审。已有独立分镜仍能用 `--board`。全为默认逐句卡片的分镜仅用于校时。运行 `python3 -m unittest discover -s tests` 检查回归。

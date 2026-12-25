@@ -198,6 +198,30 @@ class LocalStudioTests(unittest.TestCase):
         cli.parent.mkdir(parents=True)
         cli.touch()
 
+        self.args.maker = "producer"
+        self.args.keyframes = self.p / "sample.png"
+        self.args.keyframes.write_bytes(b"frames")
+        self.args.prepare_review = True
+        path = Path(studio.render(self.p, self.args)["review"])
+        self.args.prepare_review = False
+        with self.assertRaisesRegex(ValueError, "未通过"):
+            studio.render(self.p, self.args)
+
+        def sign(path, who):
+            form = json.loads(path.read_text())
+            form.update(reviewer=who, run_ref="fixture-"+who, verdict="pass")
+            form["evidence"] = dict.fromkeys(form["evidence"], "fixture")
+            creator.save_json(path, form)
+
+        sign(path, "producer")
+        with self.assertRaisesRegex(ValueError, "独立"):
+            studio.render(self.p, self.args)
+        sign(path, "critic")
+        self.args.keyframes.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "变化"):
+            studio.render(self.p, self.args)
+        self.args.keyframes.write_bytes(b"frames")
+
         def fixture_render(options, **kwargs):
             self.assertFalse(any(a.startswith("--scale") for a in options))
             Path(options[4]).write_bytes(b"film")
@@ -207,6 +231,29 @@ class LocalStudioTests(unittest.TestCase):
         ):
             result = studio.render(self.p, self.args)
         self.assertFalse(result["preview"])
+        self.assertFalse(result["final"])
+        dest = self.p / "exports/first"
+        with patch.object(studio.qa, "scan", return_value={"events": ["freeze_start: 1"]}):
+            form = Path(studio.qa.finish(self.p, dest)["review"])
+        with self.assertRaisesRegex(ValueError, "未通过"):
+            studio.qa.finish(self.p, dest, True)
+        sign(form, "critic")
+        with self.assertRaisesRegex(ValueError, "独立"):
+            studio.qa.finish(self.p, dest, True)
+        sign(form, "qa")
+        data = json.loads(form.read_text())
+        del data["evidence"]["freeze_start: 1"]
+        creator.save_json(form, data)
+        with self.assertRaisesRegex(ValueError, "证据"):
+            studio.qa.finish(self.p, dest, True)
+        data["evidence"]["freeze_start: 1"] = "fixture"
+        creator.save_json(form, data)
+        (dest/"film.mp4").write_bytes(b"new")
+        with self.assertRaisesRegex(ValueError, "变化"):
+            studio.qa.finish(self.p, dest, True)
+        (dest/"film.mp4").write_bytes(b"film")
+        self.assertTrue(studio.qa.finish(self.p, dest, True)["final"])
+        self.assertEqual((dest/"approved.mp4").read_bytes(), b"film")
         self.assertTrue((self.root / result["file"]).is_file())
         self.assertTrue(
             json.loads((self.p / "exports/first/source.json").read_text())["corrected"]
