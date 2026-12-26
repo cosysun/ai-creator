@@ -1,6 +1,6 @@
-# ai-creator v0.12.0-preview
+# ai-creator v0.13.0-preview
 
-[知识动画与 RemotionUI](docs/KNOWLEDGE-ANIMATION.md)
+[连续视觉叙事和配音驱动门禁](docs/CONTINUOUS-MOTION.md) · [知识动画与 RemotionUI](docs/KNOWLEDGE-ANIMATION.md)
 [视觉导演与成片质检](docs/FILM-QA.md) · 高清候选片须经独立终审才能交付。
 
 **从一篇可以直接试讲的稿子开始** · [使用手册](docs/CONTENT.md) · [周报示范稿](examples/writing/report.md) · [切入点与证据](examples/writing/plan.json)

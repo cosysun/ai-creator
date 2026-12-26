@@ -8,6 +8,7 @@ import creator as ws
 import director
 import film_qa as qa
 import knowledge_motion as km
+import motion_review as mr
 import visual_style as style
 import minimax_voice as minimax
 from lint_script import inspect
@@ -343,6 +344,17 @@ def render(p, args):
             if args.final:
                 raise ValueError("默认信息卡只用于校时。请提供独立 --board 或 --stage")
             cut["credit"] = cut["credit"].replace("审片预览", "仅供校时")
+    # Old previews remain available; only planned, current previews qualify for formal review.
+    narrative = None
+    motion_basis = None
+    if not args.final and (p / mr.NAME).is_file():
+        try:
+            narrative = mr.load(p, cues, data["frames"])
+        except ValueError:
+            warnings.append("连续动画计划未完成，本预览不可用于正式送审")
+    if narrative is not None:
+        motion_basis = mr.basis(narrative, stage_hash if (stage or react) else board,
+                                 data["audio_sha256"], cues, data["frames"], plan if react else None)
     parent = child(p, "exports")
     dest = parent / identifier(args.output)
     if dest.exists() or dest.is_symlink():
@@ -351,12 +363,16 @@ def render(p, args):
         if not getattr(args, "keyframes", None) or not getattr(args, "maker", "").strip():
             raise ValueError("需要 --keyframes 关键帧样张和 --maker 制作身份")
         book = style.load(p, len(cues))
+        narrative = mr.load(p, cues, data["frames"])
+        motion_basis = mr.basis(narrative, stage_hash if (stage or react) else board,
+                                 data["audio_sha256"], cues, data["frames"], plan if react else None)
+        voiced_preview = mr.preview(p, getattr(args, "motion_preview", None), motion_basis)
         subject = dict(style=book, maker=args.maker, output=args.output, script=data["hashes"],
                        audio=data["audio_sha256"], cues=cues, keyframes=digest(args.keyframes),
-                       design=stage_hash if (stage or react) else board)
+                       design=stage_hash if (stage or react) else board, motion=voiced_preview)
         if react:
             subject["knowledge"] = plan
-        expected = qa.packet(subject, qa.VISUAL + style.checks(book) + (km.checks(plan) if react else []))
+        expected = qa.packet(subject, qa.VISUAL + style.checks(book) + mr.checks(narrative) + (km.checks(plan) if react else []))
         receipt = parent / (args.output + "-visual.json")
         if getattr(args, "prepare_review", False):
             return qa.prepare(receipt, expected)
@@ -416,6 +432,10 @@ def render(p, args):
             or (args.final and ws.approved(p, ws.check(p), "script.md") != "valid")
         ):
             raise ValueError("渲染期间源文件已变化，未保存")
+        if motion_basis is not None and mr.load(p, cues, data["frames"]) != narrative:
+            raise ValueError("动画计划渲染期间已变化")
+        if args.final and mr.preview(p, voiced_preview["name"], motion_basis) != voiced_preview:
+            raise ValueError("带声预览渲染期间已变化")
         ws.save_json(
             d / "source.json",
             dict(
@@ -431,6 +451,9 @@ def render(p, args):
                 corrected=bool(args.srt),
                 **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if (stage or react) else {}),
                 warnings=warnings,
+                **(dict(motion_preview_basis=motion_basis,
+                        motion_preview_files={k: mr.sha(d / k) for k in ("film.mp4", "captions.srt")})
+                   if not args.final and motion_basis is not None else {}),
             ),
         )
         shutil.rmtree(public)
@@ -474,6 +497,7 @@ def main():
     export.add_argument("--maker", default="")
     export.add_argument("--keyframes", type=Path)
     export.add_argument("--prepare-review", action="store_true")
+    export.add_argument("--motion-preview", help="本期同方案带声预览导出名，正式送审必需")
     for action in ("scan", "release"):
         sub = cmds.add_parser(action)
         sub.add_argument("id")

@@ -2,7 +2,7 @@
   "name": "ai-creator-motion",
   "version": "0.2.0",
   "scripts": {
-    "test": "tsc --noEmit"
+    "test": "tsc --noEmit && node --test tests/*.test.cjs"
   },
   "type": "commonjs",
   "dependencies": {

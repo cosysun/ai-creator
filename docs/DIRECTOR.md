@@ -1,4 +1,6 @@
-# AI Creator v0.3 试片指南
+# AI Creator 试片指南
+
+正式制作走 [v0.13 连续视觉叙事](CONTINUOUS-MOTION.md)，下述无口播样片仅供探索不同创意。
 
 ## 先看 15 秒
 

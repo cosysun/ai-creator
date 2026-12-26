@@ -44,3 +44,6 @@
 ## v0.7 Creative Research
 
 公开初始研究位于 knowledge/creative-research/；后续研究、方法、试验、反馈位于知识库私有目录 creative-research/，不进入公共 Git。作品观察 ID 与指纹支撑方法；方法应用绑定实际稿件版本、正文原句与哈希；反馈绑定试验及稿件哈希。修订方法附新增观察或真实反馈依据，历史保留；新版不继承旧版效果次数。选填 plan.creative_uses，保存成功后归档试验，错误单独报告；不改变原审批。唯一规范见 [Creative Research](CREATIVE-RESEARCH.md)。
+
+## v0.13 动态视觉交接
+本期 motion-plan.json、低清 exports/<rough>/source.json 与 MP4/SRT 构成预审证据；正式候选卡绑定对应计划和文件摘要，改动需要新预览。不要覆盖历史，未认可的样片不写进长期风格。详见 [CONTINUOUS-MOTION.md](CONTINUOUS-MOTION.md)。

@@ -8,6 +8,7 @@ from pathlib import Path
 import creator as ws
 import visual_style as style
 import knowledge_motion as km
+import motion_review as mr
 
 VISUAL = ["关键知识点的可见推理与静音理解", "配音逐句试听", "构图层次与手机可读性", "视觉解释与叙事变化", "重音停顿与动作", "返工复核"]
 FILM = ["关键知识点的实际动画是否讲清", "全片连续观看与逐句听校", "字幕断句错字与音画同步", "数字图表与事实", "遮挡安全区与闪烁", "节奏与视觉重复", "异常时间码逐项处置", "返工复核"]
@@ -49,7 +50,7 @@ def validate(form, expected, excluded):
                   *(evidence.get(k) for k in expected["evidence"])]
     ):
         raise ValueError("缺少审查身份、回执或逐项证据")
-    comparisons = [k for k in expected["evidence"] if k.startswith(("切换 ", "全片与参考", "开头与结尾"))]
+    comparisons = [k for k in expected["evidence"] if k.startswith(("切换 ", "全片与参考", "开头与结尾", "连续动作 "))]
     observations = {"".join(evidence[k].split()).casefold() for k in comparisons}
     if len(observations) != len(comparisons):
         raise ValueError("请逐组说明画面差异，不能重复使用同一评语")
@@ -73,7 +74,7 @@ def scan(path):
         "-af", "silencedetect=n=-45dB:d=1.5", "-f", "null", "-"
     ], capture_output=True, text=True, check=True).stderr
     return dict(streams=streams, events=[line.split("] ", 1)[-1] for line in log.splitlines()
-                                         if any(k in line for k in ("black_start:", "freeze_", "silence_"))])
+                                         if any(k in line for k in ("black_start:", "freeze_", "silence_"))] + mr.scan(path))
 
 
 def finish(p, dest, release=False):
@@ -88,6 +89,15 @@ def finish(p, dest, release=False):
     if subject.get("style") != book:
         raise ValueError("视觉手册已变化或旧片缺少手册，请重新送审")
     extra = style.checks(book)
+    motion = subject.get("motion")
+    if not motion:
+        raise ValueError("旧候选缺少带声连续动画预审，请重新送审")
+    basis = motion["basis"]
+    plan = mr.load(p, subject["cues"], basis["frames"])
+    current_basis = mr.basis(plan, subject["design"], subject["audio"], subject["cues"], basis["frames"], subject.get("knowledge"))
+    if mr.preview(p, motion["name"], current_basis) != motion:
+        raise ValueError("连续动画计划或预览已变化，请重新送审")
+    extra += mr.checks(plan)
     if "knowledge" in subject:
         plan = km.load(p, len(subject["cues"]))
         if plan != subject["knowledge"]:

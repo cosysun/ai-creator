@@ -8,3 +8,5 @@ description: 为每期设计独立的视觉叙事，生成无口播创意试片�
 2. 把每期场景写在本期 scenes/。不要只改案例配色和文字。需要无口播试片时用 director.py，试听用的音乐与口播分开。检查首帧、转折和尾帧。默认 board.json 只供校时。
 3. 选定方向后再读取录音目录下的 alignment.json，核对批准状态、分句、停顿和字幕，studio.py render --stage 将动画跟随口播。现有手工分镜可继续指定 --board。保留旧试片。
 4. 用户认可稿件且明确要求导出正式片时才加 --final。待复核的识别问题先逐条核对。没有确认不得填写虚假批准。交付 film.mp4、captions.srt 和 timeline.json，并标明是真实演示还是情景模拟。不要自动发布或代操作 Oil Studio。
+
+正式制作先读 docs/CONTINUOUS-MOTION.md，填写真实句序的 motion-plan.json 并先做带声完整预览。以 --motion-preview 绑定同版预览后才送独立视觉审查。逐段验证对象起态、因果动作、结果、注意力接力及合理停顿。不能凭静帧或技术扫描通过。

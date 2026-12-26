@@ -209,6 +209,28 @@ class LocalStudioTests(unittest.TestCase):
                       for i, n in enumerate(["卧室", "时间尺"], 1)]
         source = self.p / "visual-bible.json"
         creator.save_json(source, book)
+        with self.assertRaisesRegex(ValueError, "连续动画计划"):
+            studio.render(self.p, self.args)
+        motion_plan = self.p / "motion-plan.json"
+        item = dict.fromkeys(studio.mr.FIELDS, "测试主动作")
+        item.update(起始句=1, 截至句=2)
+        creator.save_json(motion_plan, [item])
+        with self.assertRaisesRegex(ValueError, "motion-preview"):
+            studio.render(self.p, self.args)
+        # Produce the actual preview via the usual code path with mocked encoder.
+        self.args.final = False
+        self.args.prepare_review = False
+        self.args.output = "rough"
+        def preview_render(options, **kwargs):
+            Path(options[4]).write_bytes(b"rough-film")
+        with patch.object(studio, "ROOT", self.root), patch.object(
+            studio.subprocess, "run", side_effect=preview_render
+        ):
+            studio.render(self.p, self.args)
+        self.args.final = True
+        self.args.prepare_review = True
+        self.args.output = "first"
+        self.args.motion_preview = "rough"
         path = Path(studio.render(self.p, self.args)["review"])
         self.args.prepare_review = False
         with self.assertRaisesRegex(ValueError, "未通过"):
@@ -277,6 +299,15 @@ class LocalStudioTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "变化"):
             studio.qa.finish(self.p, dest, True)
         (dest/"film.mp4").write_bytes(b"film")
+        creator.save_json(motion_plan, [dict(item, 看点="改变看点")])
+        with self.assertRaisesRegex(ValueError, "不一致"):
+            studio.qa.finish(self.p, dest, True)
+        creator.save_json(motion_plan, [item])
+        preview_file = self.p / "exports/rough/film.mp4"
+        preview_file.write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "预览文件已变化"):
+            studio.qa.finish(self.p, dest, True)
+        preview_file.write_bytes(b"rough-film")
         self.assertTrue(studio.qa.finish(self.p, dest, True)["final"])
         self.assertEqual((dest/"approved.mp4").read_bytes(), b"film")
         self.assertTrue((self.root / result["file"]).is_file())
