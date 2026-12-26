@@ -7,9 +7,10 @@ from pathlib import Path
 
 import creator as ws
 import visual_style as style
+import knowledge_motion as km
 
-VISUAL = ["配音逐句试听", "构图层次与手机可读性", "视觉解释与叙事变化", "重音停顿与动作", "返工复核"]
-FILM = ["全片连续观看与逐句听校", "字幕断句错字与音画同步", "数字图表与事实", "遮挡安全区与闪烁", "节奏与视觉重复", "异常时间码逐项处置", "返工复核"]
+VISUAL = ["关键知识点的可见推理与静音理解", "配音逐句试听", "构图层次与手机可读性", "视觉解释与叙事变化", "重音停顿与动作", "返工复核"]
+FILM = ["关键知识点的实际动画是否讲清", "全片连续观看与逐句听校", "字幕断句错字与音画同步", "数字图表与事实", "遮挡安全区与闪烁", "节奏与视觉重复", "异常时间码逐项处置", "返工复核"]
 
 
 def sha(path):
@@ -87,6 +88,11 @@ def finish(p, dest, release=False):
     if subject.get("style") != book:
         raise ValueError("视觉手册已变化或旧片缺少手册，请重新送审")
     extra = style.checks(book)
+    if "knowledge" in subject:
+        plan = km.load(p, len(subject["cues"]))
+        if plan != subject["knowledge"]:
+            raise ValueError("知识演示计划已变化，请重新送审")
+        extra += km.checks(plan)
     validate(visual, packet(subject, VISUAL + extra), [subject["maker"]])
     film = dest / "film.mp4"
     files = {name: sha(dest / name) for name in ("film.mp4", "captions.srt", "source.json")}

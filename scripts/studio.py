@@ -7,6 +7,7 @@ from difflib import unified_diff
 import creator as ws
 import director
 import film_qa as qa
+import knowledge_motion as km
 import visual_style as style
 import minimax_voice as minimax
 from lint_script import inspect
@@ -325,8 +326,12 @@ def render(p, args):
     if any(len(c["text"]) > 32 for c in cues):
         raise ValueError("单句超过 32 字，请分行或拆句并重新校时")
     stage = getattr(args, "stage", None)
+    react = getattr(args, "react_stage", None)
     warnings = []
-    if stage:
+    if react:
+        stage_hash = km.fingerprint(ROOT, react)
+        plan = km.load(p, len(cues))
+    elif stage:
         stage_hash = digest(stage)
     else:
         board = json.loads(read(args.board or take / "board.json"))
@@ -348,8 +353,10 @@ def render(p, args):
         book = style.load(p, len(cues))
         subject = dict(style=book, maker=args.maker, output=args.output, script=data["hashes"],
                        audio=data["audio_sha256"], cues=cues, keyframes=digest(args.keyframes),
-                       design=stage_hash if stage else board)
-        expected = qa.packet(subject, qa.VISUAL + style.checks(book))
+                       design=stage_hash if (stage or react) else board)
+        if react:
+            subject["knowledge"] = plan
+        expected = qa.packet(subject, qa.VISUAL + style.checks(book) + (km.checks(plan) if react else []))
         receipt = parent / (args.output + "-visual.json")
         if getattr(args, "prepare_review", False):
             return qa.prepare(receipt, expected)
@@ -358,14 +365,19 @@ def render(p, args):
         raise ValueError("--prepare-review 需搭配 --final")
     engine = ROOT / "motion"
     cli = engine / "node_modules/.bin/remotion"
-    if not stage and not cli.is_file():
+    if not stage and not react and not cli.is_file():
         raise ValueError("请先执行 npm --prefix motion ci")
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         d = Path(temp)
         public = d / "public"
         public.mkdir()
         shutil.copyfile(take / "audio.wav", public / "audio.wav")
-        if stage:
+        if react:
+            voice = {"recorded": "录音轨", "clone": "AI 克隆配音", "tts": "AI 配音"}[data["mode"]]
+            cut = km.render(ROOT, react, d, public, cues, data["frames"], voice, args.final)
+            if km.fingerprint(ROOT, react) != stage_hash or km.load(p, len(cues)) != plan:
+                raise ValueError("React 场景或知识演示计划已变化")
+        elif stage:
             voice = {"recorded": "录音轨", "clone": "AI 克隆配音", "tts": "AI 配音"}[data["mode"]]
             cut = director.produce(
                 stage, d, public, cues=cues, count=data["frames"], audio=public/"audio.wav",
@@ -417,7 +429,7 @@ def render(p, args):
                 audio=data["audio_sha256"],
                 issues=data["issues"],
                 corrected=bool(args.srt),
-                **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if stage else {}),
+                **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if (stage or react) else {}),
                 warnings=warnings,
             ),
         )
@@ -457,6 +469,7 @@ def main():
     mode = export.add_mutually_exclusive_group()
     mode.add_argument("--board", type=Path)
     mode.add_argument("--stage", type=Path, help="本期自定义 .mjs 动画，将执行可信本地代码")
+    mode.add_argument("--react-stage", type=Path, help="可信的 motion/src 内 TSX 入口")
     export.add_argument("--final", action="store_true")
     export.add_argument("--maker", default="")
     export.add_argument("--keyframes", type=Path)

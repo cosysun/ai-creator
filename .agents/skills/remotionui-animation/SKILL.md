@@ -1,0 +1,5 @@
+---
+name: remotionui-animation
+description: 根据科普知识点查找可复用 RemotionUI 组件，设计原创动画并绑定真实配音，检验知识是否讲清。
+---
+先读 docs/KNOWLEDGE-ANIMATION.md、docs/FILM-QA.md。确认稿与实际录音，逐句核对。为关键知识点填 knowledge-plan.json，先确定观众应看到的变化与因果。先询问本地 RemotionUI MCP 的搜索和详情工具；若没有 MCP，运行固定版本的本地 CLI。评估组件的源码、依赖、准确性、中文、小屏和本期视觉手册。复用局部组件，不照搬完整模板；无合适组件时自己设计。安装前审阅详情，安装后检查变更和锁文件，保留许可证。使用 Remotion 帧号和 cue 时间轴驱动，避免浏览器计时器与 CSS 动画。独立评审先静音看演示并回答知识问题，再听看全片。真实证据未齐时只交候选。
