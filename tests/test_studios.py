@@ -202,6 +202,13 @@ class LocalStudioTests(unittest.TestCase):
         self.args.keyframes = self.p / "sample.png"
         self.args.keyframes.write_bytes(b"frames")
         self.args.prepare_review = True
+        with self.assertRaisesRegex(ValueError, "补全视觉"):
+            studio.render(self.p, self.args)
+        book = dict.fromkeys(studio.style.FIELDS, "测试风格")
+        book["段落"] = [{"场景": n, "截至句": i, "如何延续风格": "木刻"}
+                      for i, n in enumerate(["卧室", "时间尺"], 1)]
+        source = self.p / "visual-bible.json"
+        creator.save_json(source, book)
         path = Path(studio.render(self.p, self.args)["review"])
         self.args.prepare_review = False
         with self.assertRaisesRegex(ValueError, "未通过"):
@@ -210,7 +217,7 @@ class LocalStudioTests(unittest.TestCase):
         def sign(path, who):
             form = json.loads(path.read_text())
             form.update(reviewer=who, run_ref="fixture-"+who, verdict="pass")
-            form["evidence"] = dict.fromkeys(form["evidence"], "fixture")
+            form["evidence"] = {k: "fixture " + k for k in form["evidence"]}
             creator.save_json(path, form)
 
         sign(path, "producer")
@@ -233,7 +240,11 @@ class LocalStudioTests(unittest.TestCase):
         self.assertFalse(result["preview"])
         self.assertFalse(result["final"])
         dest = self.p / "exports/first"
-        with patch.object(studio.qa, "scan", return_value={"events": ["freeze_start: 1"]}):
+        def sample(film, times, dest):
+            dest.write_bytes(b"fixture")
+        with patch.object(studio.style, "contact", side_effect=sample), patch.object(
+            studio.qa, "scan", return_value={"events": ["freeze_start: 1"]}
+        ):
             form = Path(studio.qa.finish(self.p, dest)["review"])
         with self.assertRaisesRegex(ValueError, "未通过"):
             studio.qa.finish(self.p, dest, True)
@@ -242,12 +253,26 @@ class LocalStudioTests(unittest.TestCase):
             studio.qa.finish(self.p, dest, True)
         sign(form, "qa")
         data = json.loads(form.read_text())
+        key = "切换 1→2｜卧室 → 时间尺"
+        del data["evidence"][key]
+        creator.save_json(form, data)
+        with self.assertRaisesRegex(ValueError, "证据"):
+            studio.qa.finish(self.p, dest, True)
+        data["evidence"][key] = "保留木刻线条"
         del data["evidence"]["freeze_start: 1"]
         creator.save_json(form, data)
         with self.assertRaisesRegex(ValueError, "证据"):
             studio.qa.finish(self.p, dest, True)
         data["evidence"]["freeze_start: 1"] = "fixture"
         creator.save_json(form, data)
+        creator.save_json(source, dict(book, 美术方向="改为水彩"))
+        with self.assertRaisesRegex(ValueError, "手册已变化"):
+            studio.qa.finish(self.p, dest, True)
+        creator.save_json(source, book)
+        (dest/"style-001.png").write_bytes(b"swap")
+        with self.assertRaisesRegex(ValueError, "对照图已变化"):
+            studio.qa.finish(self.p, dest, True)
+        (dest/"style-001.png").write_bytes(b"fixture")
         (dest/"film.mp4").write_bytes(b"new")
         with self.assertRaisesRegex(ValueError, "变化"):
             studio.qa.finish(self.p, dest, True)

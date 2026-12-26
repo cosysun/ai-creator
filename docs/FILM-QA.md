@@ -40,3 +40,11 @@ python3 scripts/studio.py release weekly-report cut-v2
 ## 开源组件选择
 
 直接使用项目已有的 FFmpeg 和 ffprobe。扫描采用 [blackdetect](https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_blackdetect.c)（0.4 秒）、[freezedetect](https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/vf_freezedetect.c)（3 秒、−50 dB）和 [silencedetect](https://github.com/FFmpeg/FFmpeg/blob/master/libavfilter/af_silencedetect.c)（1.5 秒、−45 dB）。这些是发现疑点的阈值。刻意停顿可以保留，细小运动也可能掩盖重复画面。保留现有 [Remotion](https://github.com/remotion-dev/remotion) 渲染。[PySceneDetect](https://github.com/Breakthrough/PySceneDetect) 可用于无分镜素材的切镜分析，[Subtitle Edit](https://github.com/SubtitleEdit/subtitleedit) 可辅助人工修订，两者均未引入依赖。
+
+## v0.11 每期视觉风格手册
+
+1. 校音后、制作前，由美术指导填写本期 visual-bible.json。新建工程自带空模板。旧工程从 templates/episode/visual-bible.json 复制到本期根目录，保留已有文件。参考画面填可查看的本地素材路径或样张编号，审查者需实际打开。不要把某一集的配色、镜头数或版式设为全局规则。
+2. 先做跨度最大的代表帧并排冷看。比如从夜间剪辑台切到工时计算，保留纸张颗粒、侧光与印刷线条，让真实刻度出现在工作台上的时间尺。刻度与数值由代码精确绘制。允许改变景别、运动和构图。若只能靠相同底色和标题认出同一集，退回调整再扩展。叙事需要的刻意反差须在手册中写明动机与回归方式。
+3. 段落按实际表现形式填写，连续覆盖口播。每项包含场景、截至句、如何延续风格。截至句为校时字幕从 1 开始的序号，含该句。下一项从其后一句开始。例如前两句剪辑台、第三至五句时间尺，分别填 2 和 5。独立评审须将段落与完整分镜对读，不能把不同视觉方式合并成一段规避复核。制作阶段先逐项核对关键帧，手册随视觉回执绑定。
+4. scan 从编码后的视频生成 style-000.png（首尾句中点）、style-001.png 起的相邻段落对照图（上一段末句及下一段首句中点）。scan.json 记录秒数。终审逐组记录时间码、保持或改变的具体元素、影响及结论。中点可能漏掉句内切换，须回看连续视频。相同套话、漏项、替换对照图或修改手册均无法原样放行。
+5. 发现断裂应退回美术指导或动画导演。复核引用旧问题编号、旧版和新版的时间码及改动证据，保留旧目录。修改手册后换输出名重新送审。v0.10 候选不自动升级。工具验证结构与版本，审美判断和证据真实性由独立评审负责。

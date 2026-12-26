@@ -7,6 +7,7 @@ from difflib import unified_diff
 import creator as ws
 import director
 import film_qa as qa
+import visual_style as style
 import minimax_voice as minimax
 from lint_script import inspect
 from editorial import assess
@@ -344,10 +345,11 @@ def render(p, args):
     if args.final:
         if not getattr(args, "keyframes", None) or not getattr(args, "maker", "").strip():
             raise ValueError("需要 --keyframes 关键帧样张和 --maker 制作身份")
-        subject = dict(maker=args.maker, output=args.output, script=data["hashes"],
+        book = style.load(p, len(cues))
+        subject = dict(style=book, maker=args.maker, output=args.output, script=data["hashes"],
                        audio=data["audio_sha256"], cues=cues, keyframes=digest(args.keyframes),
                        design=stage_hash if stage else board)
-        expected = qa.packet(subject, qa.VISUAL)
+        expected = qa.packet(subject, qa.VISUAL + style.checks(book))
         receipt = parent / (args.output + "-visual.json")
         if getattr(args, "prepare_review", False):
             return qa.prepare(receipt, expected)

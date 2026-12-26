@@ -1,4 +1,4 @@
-# ai-creator v0.10.0-preview
+# ai-creator v0.11.0-preview
 
 [视觉导演与成片质检](docs/FILM-QA.md) · 高清候选片须经独立终审才能交付。
 
