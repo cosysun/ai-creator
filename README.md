@@ -1,4 +1,4 @@
-# ai-creator v0.13.0-preview
+# ai-creator v0.14.1-preview
 
 [连续视觉叙事和配音驱动门禁](docs/CONTINUOUS-MOTION.md) · [知识动画与 RemotionUI](docs/KNOWLEDGE-ANIMATION.md)
 [视觉导演与成片质检](docs/FILM-QA.md) · 高清候选片须经独立终审才能交付。
@@ -101,7 +101,7 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ## 项目布局
 - AGENTS.md：跨 Agent 规则；CLAUDE.md：薄兼容入口。
-- .agents/skills/：7 个自研 Skill，单一规范源。
+- .agents/skills/：项目自研 Skill，单一规范源。
 - knowledge/：长期设定与经确认经验；inbox/：灵感。
 - templates/episode/：工程模板；episodes/：个人创作工程（默认 Git 忽略）。
 - scripts/：工作空间命令及可选语音、渲染入口；tests/：离线验收；docs/：使用、设计细节、来源及实机清单。
@@ -117,3 +117,9 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ### v0.9 AI Native 创作编辑部（Preview）
 [Editorial Desk](docs/EDITORIAL-DESK.md) 提供 Claude Code、OpenCode、Codex 原生编辑角色和版本绑定的冷读、问题清单、独立复核回执。按风险选择角色，不固定流程；旧重大问题不能被跳过，失败稿缺独立批判性复核只能保存候选。
+
+### v0.14 场景生产体系（预览）
+参见 [场景生产体系](docs/SCENE-PRODUCTION.md)：按真实口播独立分场、参数化构图与素材、Remotion Studio 调参、逐帧布局诊断及带声场景预演。正式成片仍遵守连续视觉叙事及独立终审。
+
+### v0.14.1 视觉表达质量标准（预览）
+[AI 科普视觉表达 SOP](docs/VISUAL-EXPRESSION.md) 将先声音、再语义分镜、同一期视觉统一而构图多样、高风险样片、独立动态复核和局部返工纳入共同流程。三宿主的美术指导、动画导演、视觉评审与终审职责同步；保留正式审批门禁。

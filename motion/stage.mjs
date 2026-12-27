@@ -32,7 +32,14 @@ for(let frame=0;frame<total;frame++){
     const body=draw(t,{frame,fps,index:i,progress:p,cues:marks});
     if(typeof body!=='string' || /\b(?:NaN|Infinity)\b/.test(body)) throw Error('画面数据异常 '+frame);
     const line=marks[i], s=frame>=line.at && frame<line.end ? line.text : '';
-    const rows=s.length>17 ? [s.slice(0,Math.ceil(s.length/2)),s.slice(Math.ceil(s.length/2))] : [s];
+    const rows=(()=>{if(s.length<=17)return [s];
+      const middle=s.length/2;
+      const candidates=Array.from({length:s.length-1},(_,j)=>j+1).filter(j=>j>=7&&j<=s.length-6 &&
+        !(/[A-Za-z0-9]/.test(s[j-1])&&/[A-Za-z0-9]/.test(s[j])) &&
+        !/^[，。！？；：、）”’\s]/.test(s.slice(j)) && !/[（“‘]$/.test(s.slice(0,j)));
+      const cost=j=>Math.abs(j-middle)+( /[，、；：！？。\s]/.test(s[j-1])? -2:0);
+      const split=candidates.sort((a,b)=>cost(a)-cost(b))[0]??Math.ceil(middle);
+      return [s.slice(0,split).trim(),s.slice(split).trim()];})();
     const sub=s ? `<rect x="${360-Math.max(...rows.map(x=>x.length))*16-22}" y="${rows.length>1?1038:1070}" width="${Math.max(...rows.map(x=>x.length))*32+44}" height="${rows.length>1?108:68}" rx="17" fill="#101320" opacity=".93"/>`+
         rows.map((r,j)=>caption(r,(rows.length>1?1081:1115)+j*43,32,'white')).join('') : '';
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width*16/9}" viewBox="0 0 720 1280" stroke-linecap="round" stroke-linejoin="round" font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif">${body}${sub}<rect x="190" y="1180" width="340" height="38" rx="19" fill="#111629" opacity=".76"/>${caption(credit,1206,18,'#fff',500)}</svg>`;

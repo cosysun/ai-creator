@@ -33,3 +33,7 @@ motion/fonts/
 *.webm
 config.yaml
 config.yml
+
+# Local episode-specific production sources (not public project templates)
+motion/src/episodes/
+motion/bs13-stage*.mjs

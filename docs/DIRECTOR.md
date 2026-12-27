@@ -71,3 +71,6 @@ python3 scripts/studio.py render weekly-report take-one cut-v1 \
 ```
 
 核对 `episodes/weekly-report/exports/cut-v1/film.mp4`。确认稿件、复核字幕且用户要求正式成片后，换输出名并按 [视觉与终审](FILM-QA.md) 送审。已有独立分镜仍能用 `--board`。全为默认逐句卡片的分镜仅用于校时。运行 `python3 -m unittest discover -s tests` 检查回归。
+
+## 正式动画的视觉表达
+按 [视觉表达 SOP](VISUAL-EXPRESSION.md) 先确认真实口播及校时，选择最难讲清且画面机制差异最大的一组场景先做带声试演。按语义选构图与动作，在统一美术系统内变化，不设置固定跨期视觉模板。上文无口播试片仍仅供创意探索。

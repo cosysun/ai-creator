@@ -17,7 +17,7 @@ export function knowledgeRoot(Scene: React.FC<KnowledgeProps>) {
     return <AbsoluteFill style={{fontFamily: "Ink, Noto Sans CJK SC, PingFang SC, sans-serif"}}>
       {data.audio && <Audio src={staticFile("audio.wav")}/>}
       <Scene {...data}/>
-      {cue && <div style={{position:"absolute",bottom:"12%",left:"8%",right:"17%",textAlign:"center",fontSize:data.width*0.047,lineHeight:1.35,fontWeight:600,color:"#fff",background:"#10141de0",padding:"0.3em 0.5em",borderRadius:12}}>{cue.text}</div>}
+      {cue && <div style={{position:"absolute",bottom:"12%",left:"8%",right:"17%",textAlign:"center",fontSize:data.width*0.047,lineHeight:1.35,fontWeight:600,whiteSpace:"pre-line",color:"#fff",background:"#10141de0",padding:"0.3em 0.5em",borderRadius:12}}>{cue.text}</div>}
       <div style={{position:"absolute",bottom:"6%",left:"8%",fontSize:data.width*0.025,color:"white",background:"#10141de0",padding:"0.15em 0.5em"}}>{data.credit}</div>
     </AbsoluteFill>;
   }

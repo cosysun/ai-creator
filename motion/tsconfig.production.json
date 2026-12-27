@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/production/**/*",
+    "src/episodes/v14/**/*",
+    "src/examples/scene-production.tsx",
+    "src/episodes/v14-expressive/**/*"
+  ]
+}
