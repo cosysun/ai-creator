@@ -37,3 +37,6 @@ config.yml
 # Local episode-specific production sources (not public project templates)
 motion/src/episodes/
 motion/bs13-stage*.mjs
+
+# Private content-repository association (machine-local)
+.creator.local.json

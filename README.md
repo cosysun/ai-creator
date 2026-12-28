@@ -123,3 +123,7 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ### v0.14.1 视觉表达质量标准（预览）
 [AI 科普视觉表达 SOP](docs/VISUAL-EXPRESSION.md) 将先声音、再语义分镜、同一期视觉统一而构图多样、高风险样片、独立动态复核和局部返工纳入共同流程。三宿主的美术指导、动画导演、视觉评审与终审职责同步；保留正式审批门禁。
+
+## v0.15 内容归档（预览）
+
+创作引擎与私人作品库独立管理，通过本地关联和不可覆盖的版本快照追踪口播稿、分镜、字幕、封面和审校记录。见 [双仓库归档指南](docs/CONTENT-ARCHIVE.md)。不要求 Git submodule，也不改变现有制作、审批或发布流程。
