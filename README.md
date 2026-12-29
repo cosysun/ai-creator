@@ -1,4 +1,7 @@
-# ai-creator v0.16.0-preview
+# ai-creator v0.17.0-preview
+
+[Cinetic 动画制作与独立审片](docs/CINETIC.md) · 新片默认从已校时的口播开始，由 Cinetic Studio 3.1 设计画面。Python、Canvas 和 Cinetic 2 Remotion 套件均已接入。直接告诉 Agent「沿用本期已确认的音轨，用 Cinetic 做一版带声预览」。
+
 
 [封面与四平台草稿工作流](docs/DISTRIBUTION.md) · 默认仅本地检查。
 

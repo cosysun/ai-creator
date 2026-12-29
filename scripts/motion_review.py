@@ -65,6 +65,11 @@ def preview(p, name, expected):
     fingerprint = {k: sha(dest / k) for k in ("film.mp4", "captions.srt")}
     if meta.get("motion_preview_files") != fingerprint:
         raise ValueError("带声预览文件已变化")
+    if str(expected.get("design", "")).startswith("cinetic-"):
+        report = sha(dest / "cinetic/report.json")
+        if report != meta.get("cinetic_report_sha256"):
+            raise ValueError("Cinetic 预览报告已变化")
+        fingerprint["cinetic/report.json"] = report
     return dict(name=name, files=fingerprint, basis=expected)
 
 

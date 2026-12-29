@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 
 import creator as ws
+import cinetic
 import visual_style as style
 import knowledge_motion as km
 import motion_review as mr
@@ -28,8 +29,12 @@ def read(path):
 
 def packet(subject, checks):
     stamp = hashlib.sha256(json.dumps(subject, sort_keys=True).encode()).hexdigest()
-    return dict(subject=subject, fingerprint=stamp, reviewer="", run_ref="",
-                verdict="pending", issues=[], evidence=dict.fromkeys(checks, ""))
+    result = dict(subject=subject, fingerprint=stamp, reviewer="", run_ref="",
+                  verdict="pending", issues=[], evidence=dict.fromkeys(checks, ""))
+    if subject.get("cinetic"):
+        result["cinetic"] = cinetic.form()
+        result["evidence"].update(dict.fromkeys(cinetic.rubric() + cinetic.LOCAL, ""))
+    return result
 
 
 def prepare(path, form):
@@ -41,6 +46,8 @@ def prepare(path, form):
 def validate(form, expected, excluded):
     if not isinstance(form, dict) or any(form.get(k) != expected[k] for k in ("subject", "fingerprint")):
         raise ValueError("审查对象不符或已变化，请重新送审")
+    if "cinetic" in expected:
+        cinetic.check(form)
     if form.get("verdict") != "pass" or form.get("issues") != []:
         raise ValueError("未通过审查，请处理遗留问题")
     evidence = form.get("evidence")
@@ -51,6 +58,8 @@ def validate(form, expected, excluded):
     ):
         raise ValueError("缺少审查身份、回执或逐项证据")
     comparisons = [k for k in expected["evidence"] if k.startswith(("切换 ", "全片与参考", "开头与结尾", "连续动作 "))]
+    if "cinetic" in expected:
+        comparisons += cinetic.rubric() + cinetic.LOCAL
     observations = {"".join(evidence[k].split()).casefold() for k in comparisons}
     if len(observations) != len(comparisons):
         raise ValueError("请逐组说明画面差异，不能重复使用同一评语")
@@ -85,6 +94,11 @@ def finish(p, dest, release=False):
         raise ValueError("需要已确认的当前稿及通过视觉审查的候选片")
     visual = meta["visual"]
     subject = visual["subject"]
+    is_cinetic = str(meta.get("renderer", "")).startswith("cinetic-")
+    if is_cinetic or "cinetic" in subject or str(subject.get("design", "")).startswith("cinetic-"):
+        if not (is_cinetic and subject.get("cinetic") == meta["renderer"] == cinetic.ENGINE
+                and subject["design"] == meta["stage_sha256"]):
+            raise ValueError("Cinetic 制作版本或视觉回执不一致")
     book = style.load(p, len(subject["cues"]))
     if subject.get("style") != book:
         raise ValueError("视觉手册已变化或旧片缺少手册，请重新送审")
@@ -108,6 +122,11 @@ def finish(p, dest, release=False):
     files = {name: sha(dest / name) for name in ("film.mp4", "captions.srt", "source.json")}
     if files["film.mp4"] != meta["film_sha256"] or files["captions.srt"] != meta["srt_sha256"]:
         raise ValueError("成片或字幕已变化")
+    if is_cinetic:
+        files["cinetic/report.json"] = sha(dest / "cinetic/report.json")
+        if meta.get("cinetic_report_sha256") != files["cinetic/report.json"]:
+            raise ValueError("Cinetic 候选片报告已变化")
+        extra += cinetic.LOCAL + ["Cinetic 审片报告与逐帧异常处置"]
     review = dest / "film-review.json"
     report = dest / "scan.json"
     if not release:

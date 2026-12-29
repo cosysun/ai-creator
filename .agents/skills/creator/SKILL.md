@@ -2,6 +2,9 @@
 name: creator
 description: 管理个人 AI 视频创作工程、恢复上下文、按自然语言协调研究讨论写稿与 Oil Studio 制作；在用户说新建一期、继续昨天、开始录制或复盘时使用。
 ---
+
+新视频由 docs/CINETIC.md 路由到 cinetic-studio，沿用本人录音或授权克隆、motion-studio 的时间轴和 film-qa 的独立评审。
+
 # 创作协作入口
 1. 阅读项目 AGENTS.md，识别用户本轮想讨论、创作、执行还是复盘，不必显式切换模式。
 2. 如果只是问概念，直接聊；涉及工程则运行 `python3 scripts/creator.py status`，选择唯一匹配的 episode。明确新建时运行 new（见 README）；不覆盖已有工程。

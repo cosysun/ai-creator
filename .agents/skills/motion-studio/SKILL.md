@@ -1,7 +1,10 @@
 ---
 name: motion-studio
-description: 为每期设计独立的视觉叙事，生成无口播创意试片，再以录音校准动画，渲染 Remotion 竖屏审片、字幕及用户确认的正式片。与 Oil Studio 的手工操作分开。
+description: 为每期设计独立的视觉叙事，以校时录音驱动 Cinetic Studio 导演、动画渲染和竖屏审片、字幕及用户确认的正式片。与 Oil Studio 的手工操作分开。
 ---
+
+新片默认执行 docs/CINETIC.md 与 .agents/skills/cinetic-studio/SKILL.md，先取真实音轨，按需选 Python、Canvas 或 cinetic 的 Remotion 套件。用 studio.py cinetic、paint 及 render --cinetic 交接。后面的 director.py、--board、--stage 等路径仅供旧工程或明确指定的任务。
+
 # 分镜与审片
 
 1. 读 docs/DIRECTOR.md、docs/STUDIOS.md 和本期讨论。先写观众能看到的动作和对应旁白。新题未定方向时，提出叙事和画面机制不同的三个方案，用 creative.py 检查重复。用户已指定方向可跳过提案。

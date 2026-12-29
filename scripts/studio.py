@@ -6,6 +6,7 @@ from difflib import unified_diff
 
 import creator as ws
 import director
+import cinetic
 import film_qa as qa
 import knowledge_motion as km
 import motion_review as mr
@@ -328,8 +329,11 @@ def render(p, args):
         raise ValueError("单句超过 32 字，请分行或拆句并重新校时")
     stage = getattr(args, "stage", None)
     react = getattr(args, "react_stage", None)
+    picture = getattr(args, "cinetic", None)
     warnings = []
-    if react:
+    if picture:
+        stage_hash = cinetic.ENGINE + ":" + digest(picture)
+    elif react:
         stage_hash = km.fingerprint(ROOT, react)
         plan = km.load(p, len(cues))
     elif stage:
@@ -344,6 +348,7 @@ def render(p, args):
             if args.final:
                 raise ValueError("默认信息卡只用于校时。请提供独立 --board 或 --stage")
             cut["credit"] = cut["credit"].replace("审片预览", "仅供校时")
+    design = stage_hash if (stage or react or picture) else board
     # Old previews remain available; only planned, current previews qualify for formal review.
     narrative = None
     motion_basis = None
@@ -353,7 +358,7 @@ def render(p, args):
         except ValueError:
             warnings.append("连续动画计划未完成，本预览不可用于正式送审")
     if narrative is not None:
-        motion_basis = mr.basis(narrative, stage_hash if (stage or react) else board,
+        motion_basis = mr.basis(narrative, design,
                                  data["audio_sha256"], cues, data["frames"], plan if react else None)
     parent = child(p, "exports")
     dest = parent / identifier(args.output)
@@ -364,14 +369,16 @@ def render(p, args):
             raise ValueError("需要 --keyframes 关键帧样张和 --maker 制作身份")
         book = style.load(p, len(cues))
         narrative = mr.load(p, cues, data["frames"])
-        motion_basis = mr.basis(narrative, stage_hash if (stage or react) else board,
+        motion_basis = mr.basis(narrative, design,
                                  data["audio_sha256"], cues, data["frames"], plan if react else None)
         voiced_preview = mr.preview(p, getattr(args, "motion_preview", None), motion_basis)
         subject = dict(style=book, maker=args.maker, output=args.output, script=data["hashes"],
                        audio=data["audio_sha256"], cues=cues, keyframes=digest(args.keyframes),
-                       design=stage_hash if (stage or react) else board, motion=voiced_preview)
+                       design=design, motion=voiced_preview)
         if react:
             subject["knowledge"] = plan
+        if picture:
+            subject["cinetic"] = cinetic.ENGINE
         expected = qa.packet(subject, qa.VISUAL + style.checks(book) + mr.checks(narrative) + (km.checks(plan) if react else []))
         receipt = parent / (args.output + "-visual.json")
         if getattr(args, "prepare_review", False):
@@ -381,14 +388,18 @@ def render(p, args):
         raise ValueError("--prepare-review 需搭配 --final")
     engine = ROOT / "motion"
     cli = engine / "node_modules/.bin/remotion"
-    if not stage and not react and not cli.is_file():
+    if not picture and not stage and not react and not cli.is_file():
         raise ValueError("请先执行 npm --prefix motion ci")
     with tempfile.TemporaryDirectory(dir=parent) as temp:
         d = Path(temp)
         public = d / "public"
         public.mkdir()
         shutil.copyfile(take / "audio.wav", public / "audio.wav")
-        if react:
+        if picture:
+            cut = cinetic.compose(picture, d, cues, data["frames"])
+            if cinetic.ENGINE + ":" + digest(picture) != stage_hash:
+                raise ValueError("Cinetic 画面母版在制作期间改变")
+        elif react:
             voice = {"recorded": "录音轨", "clone": "AI 克隆配音", "tts": "AI 配音"}[data["mode"]]
             cut = km.render(ROOT, react, d, public, cues, data["frames"], voice, args.final)
             if km.fingerprint(ROOT, react) != stage_hash or km.load(p, len(cues)) != plan:
@@ -447,9 +458,10 @@ def render(p, args):
                         srt_sha256=digest(d / "captions.srt")) if args.final else {}),
                 hashes=data["hashes"],
                 audio=data["audio_sha256"],
+                **({"cinetic_report_sha256": digest(d / "cinetic/report.json")} if picture else {}),
                 issues=data["issues"],
                 corrected=bool(args.srt),
-                **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if (stage or react) else {}),
+                **({"stage_sha256": stage_hash, "renderer": cut["renderer"]} if (stage or react or picture) else {}),
                 warnings=warnings,
                 **(dict(motion_preview_basis=motion_basis,
                         motion_preview_files={k: mr.sha(d / k) for k in ("film.mp4", "captions.srt")})
@@ -472,6 +484,17 @@ def main():
     review_cmd = cmds.add_parser("review")
     review_cmd.add_argument("--compare", type=Path)
     voice = cmds.add_parser("voice")
+    start = cmds.add_parser("cinetic", help="由校时音轨创建 Cinetic 本期工程")
+    start.add_argument("id")
+    start.add_argument("take")
+    start.add_argument("name")
+    start.add_argument("--kit", action="store_true", help="同时创建 Remotion 套件工程")
+    start.add_argument("--srt", type=Path)
+    paint = cmds.add_parser("paint", help="执行受信任的本期 Cinetic 源码生成画面")
+    paint.add_argument("id")
+    paint.add_argument("name")
+    paint.add_argument("output")
+    paint.add_argument("--renderer", choices=("python", "canvas", "kit"), default="python")
     export = cmds.add_parser("render")
     for c in [review_cmd, voice, export]:
         c.add_argument("id")
@@ -490,6 +513,7 @@ def main():
     voice.add_argument("--speed", type=float, default=1.0)
     export.add_argument("output")
     mode = export.add_mutually_exclusive_group()
+    mode.add_argument("--cinetic", type=Path, help="使用 Cinetic 画面母版，配音取自本期 take")
     mode.add_argument("--board", type=Path)
     mode.add_argument("--stage", type=Path, help="本期自定义 .mjs 动画，将执行可信本地代码")
     mode.add_argument("--react-stage", type=Path, help="可信的 motion/src 内 TSX 入口")
@@ -509,6 +533,14 @@ def main():
         if args.cmd in ("scan", "release"):
             dest = child(child(p, "exports"), identifier(args.output))
             result = qa.finish(p, dest, args.cmd == "release")
+        elif args.cmd == "paint":
+            work = child(child(p, "studio"), identifier(args.name))
+            result = cinetic.paint(work, args.renderer, work / (identifier(args.output) + ".mp4"))
+        elif args.cmd == "cinetic":
+            _, data = load_take(p, args.take)
+            if args.srt:
+                data["cues"] = parse_srt(read(args.srt), script(p), data["frames"])
+            result = cinetic.init(child(p, "studio") / identifier(args.name), data, args.kit)
         elif args.cmd == "review":
             result = review(p, args.compare)
         elif args.cmd == "voice":
