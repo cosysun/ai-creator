@@ -1,4 +1,6 @@
-# ai-creator v0.14.1-preview
+# ai-creator v0.16.0-preview
+
+[封面与四平台草稿工作流](docs/DISTRIBUTION.md) · 默认仅本地检查。
 
 [连续视觉叙事和配音驱动门禁](docs/CONTINUOUS-MOTION.md) · [知识动画与 RemotionUI](docs/KNOWLEDGE-ANIMATION.md)
 [视觉导演与成片质检](docs/FILM-QA.md) · 高清候选片须经独立终审才能交付。

@@ -20,6 +20,7 @@
 ## 选择能力
 | 意图 | Skill |
 |---|---|
+| 封面、分平台文案、发布准备、核对草稿 | cover-publisher |
 | 创建、恢复、组织一期内容，或衔接制作 | creator |
 | 查证事实、推荐选题、比较技术 | topic-research |
 | 研究优秀创作者、解决表达问题、方法应用及反馈复盘 | creative-research |
