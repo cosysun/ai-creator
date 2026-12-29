@@ -2,7 +2,7 @@
 
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 
-直接告诉 Agent 本次需要什么。新片沿用 Cinetic，中文精修可以单独试用 Humanizer-zh。口播创作、真人配音和终审分别处理。无需启动服务或配置工作流。
+直接告诉 Agent 本次需要什么。新片沿用 Cinetic，非商业中文口播成稿与文本精修默认使用 [Lieflat](external/lieflat-less-ai-tone/SKILL.md)，先给建议，确认后改写并复测。口播创作、真人配音和终审分别处理。无需启动服务或配置工作流。
 
 [Cinetic 动画制作与独立审片](docs/CINETIC.md) · 新片默认从已校时的口播开始，由 Cinetic Studio 3.1 设计画面。Python、Canvas 和 Cinetic 2 Remotion 套件均已接入。直接告诉 Agent「沿用本期已确认的音轨，用 Cinetic 做一版带声预览」。
 

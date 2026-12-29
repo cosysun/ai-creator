@@ -36,7 +36,7 @@
 | 研究优秀创作者、解决表达问题、方法应用及反馈复盘 | creative-research |
 | 一起讨论、挑战观点、采访 | content-discussion |
 | 整理大纲、口播创作、校准个人风格 | video-script |
-| 仅润色已有中文、保留立场和口语节奏 | 按需试用 external/humanizer-zh/SKILL.md |
+| 非商业中文口播成稿和文本去 AI 味 | 默认读 external/lieflat-less-ai-tone/SKILL.md，先报告，确认后改写并复测 |
 | 比较写作方法或技能、设计验证用例 | external/README.md，按需读 external/skill-creator/SKILL.md |
 | 稿件被否定、实质重写与质量验收 | writing-quality |
 | 独立批判性审稿、源核查、编辑协作与重大问题复核 | editorial-desk |
@@ -46,7 +46,7 @@
 
 ## 任务边界
 
-- 口播创作由当前 Agent 根据已核实事实完成。仅要求表达精修时保留论点、例子与限定，先给候选。完整推荐稿、实质重写或被否定的稿件遵守 docs/CREATOR-PRACTICE.md 的文案要求、写作质量与编辑审查。禁止以润色代替复审。
+- 口播创作由当前 Agent 根据已核实事实完成。仅要求表达精修时保留论点、例子与限定，先给检测结果与建议。完整推荐稿、实质重写或被否定的稿件遵守 docs/CREATOR-PRACTICE.md 的文案要求、写作质量与编辑审查。禁止以润色代替复审。
 - 动画和终审先读 docs/CINETIC.md 及 docs/CREATOR-PRACTICE.md 对应制作章节。实际看听、独立审查与明确批准不可由技术扫描代替。只有通过终审的 approved.mp4 可作正式交付。
 - 复盘沿用本期 review.md、docs/STYLE-LEARNING.md 和现有私有记录。真实反馈与推测分开。归档遵守 docs/CONTENT-ARCHIVE.md，个人内容不提交公开仓库。
 

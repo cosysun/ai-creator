@@ -6,9 +6,13 @@ description: 为 AI 科普起草一篇能直接试讲的中文口播，研究参
 
 由当前对话中的 Agent 负责研究、判断和写作。脚本做本地检索、检查与留档。读 .agents/skills/writing-quality/SKILL.md、.agents/skills/editorial-desk/SKILL.md、docs/CONTENT.md、docs/STYLE-LEARNING.md、docs/CREATIVE-RESEARCH.md 和 knowledge/writing-style.md、editorial-principles.md。不要让用户填写表格、整理 JSON 或执行归档命令。
 
-## 只改表达时
+## 中文口播成稿和局部精修
 
-先区分写新稿、推翻论证和润色已有中文。只要求去套话、调整一句或让稿子更好念时，可按 external/humanizer-zh/SKILL.md 做局部候选，保持数据、主张、否定、归因、示例性质、停顿及有意的重复。需要示例见 examples/selection/README.md。无需把同一段交给多个润色工具。保留原稿，发现事实疑点单列。若要更新正式稿或重做结构，仍按下文复核并绑定新版本，旧批准不能沿用。
+本项目用于非商业创作。新口播完成初稿后，以及用户要求给已有中文去 AI 味时，默认使用 external/lieflat-less-ai-tone/SKILL.md。若只改一句，限定在该句。讨论选题、逐字引用或明确要求原样保留时跳过。商业任务另核对授权。
+
+- 在 Lieflat 目录下用原生 detect.py 对私有稿件副本检测，使用绝对路径，在本期私有目录单独保存前测 JSON 和候选。单篇由当前 Agent 按 references/semantic-criteria.md 判读，检测次数不等于改写次数。
+- 新稿照常交付初稿，附改前报告和具体建议。等待用户确认范围后才改写，复测并用 report.py 交付前后对比。无需改动时说明理由并停止。不得自动串联其他润色工具。
+- 保持数据、主张、否定、归因、示例性质、停顿及有意的重复。保留原稿，发现事实疑点单列。若要更新正式稿或重做结构，仍按下文复核并绑定新版本，旧批准不能沿用。
 
 ## 动笔前
 - 用户只想聊选题时停在讨论。明确要稿时主动完成一轮编辑，只在缺少会改变主张的关键信息时问问题。无工程权限时直接交稿，不宣称已保存。

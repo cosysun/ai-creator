@@ -4,7 +4,7 @@
 
 ## 结论
 
-由通用 Agent 结合本期目标、事实和已确认反馈决定使用哪些能力。保留 Cinetic 的完整工作方式。中文成稿局部润色试用 Humanizer-zh，选型评估直接参考 Skill Creator。两个新增项目都按需读取，来源、许可和回退办法见[外部能力说明](../external/README.md)。本轮没有证据支持删除既有生产能力。没有增加插件运行时、固定执行顺序、服务或数据库。
+由通用 Agent 结合本期目标、事实和已确认反馈决定使用哪些能力。保留 Cinetic 的完整工作方式。非商业中文成稿默认用 Lieflat 去 AI 味，Humanizer-zh 仅作对照，选型评估直接参考 Skill Creator。三个新增项目都按需读取，来源、许可和回退办法见[外部能力说明](../external/README.md)。本轮没有证据支持删除既有生产能力。没有增加插件运行时、固定执行顺序、服务或数据库。
 
 这次发现三个需要先解决的问题。
 
@@ -41,7 +41,7 @@
 
 | 问题 | 候选及约数 | 核查与决定 |
 |---|---|---|
-| 中文精修 | [Humanizer-zh](https://github.com/op7418/Humanizer-zh) 25.9k、[Humanizer](https://github.com/blader/humanizer) 85.7k、[Lieflat](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) 11.6k | 阅读三者说明与技能。英文版明确以英文为对象。中文版 MIT，保留作者声音和限定，做了[三段试验](../examples/selection/README.md)。Lieflat 擅长检测及改前改后对照。[公开许可](https://github.com/larashero3-dotcom/lieflat-less-ai-tone/blob/fe77df00a27cf94428632ad449a4aecdcb83db41/LICENSE)为 CC BY-NC 4.0，[作者区分商业内容和产品集成](https://lieflat.work/skills/less-ai-tone/)。未确认许可覆盖前不纳入默认生产或公开打包。三者均未证明能独立接管中文科普创作 |
+| 中文精修 | [Humanizer-zh](https://github.com/op7418/Humanizer-zh) 25.9k、[Humanizer](https://github.com/blader/humanizer) 85.7k、[Lieflat](https://github.com/larashero3-dotcom/lieflat-less-ai-tone) 11.6k | 阅读三者说明与技能。英文版明确以英文为对象。中文版 MIT，保留作者声音和限定，做了[三段试验](../examples/selection/README.md)。Lieflat 擅长检测及改前改后对照。[公开许可](https://github.com/larashero3-dotcom/lieflat-less-ai-tone/blob/fe77df00a27cf94428632ad449a4aecdcb83db41/LICENSE)为 CC BY-NC 4.0，[作者区分商业内容和产品集成](https://lieflat.work/skills/less-ai-tone/)。创作者已明确非商业用途，指定 Lieflat 为默认精修工具。三者均未证明能独立接管中文科普创作 |
 | 评估与安装 | [Anthropic Skills](https://github.com/anthropics/skills) 213k、[OpenAI Skills](https://github.com/openai/skills) 30.9k、[Vercel Skills](https://github.com/vercel-labs/skills) 45.7k | 本次需要可读的评估用例与离线校验。采用 Anthropic 的独立目录，实际运行 quick_validate。保留宿主原生能力，不另装全局工具 |
 | 选题与研究 | [NewsNow](https://github.com/ourongxing/newsnow) 22.8k、[GPT Researcher](https://github.com/assafelovic/gpt-researcher) 31.4k、[DeerFlow](https://github.com/bytedance/deer-flow) 87.4k | 初筛。趋势发现和研究报告解决不同问题。后两者先用同一新闻比首发时间、原始链接、引用真实性和成本。不为此引入第二个常驻 Agent 环境 |
 | 讨论与编辑 | [Superpowers](https://github.com/obra/superpowers) 345k、[Agency Agents](https://github.com/msitarzewski/agency-agents) 179k | 初筛。前者面向开发，后者提供多种角色。先在公开周报样本上验证能否识别把数量变化写成广告效果的错误，避免给日常讨论增加机械提问 |

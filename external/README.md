@@ -1,16 +1,17 @@
 # 按需使用第三方项目
 
-先看用户要交付的结果。写新口播时沿用本期证据与编辑流程。已有中文只需调整表达时可试用 Humanizer-zh。只有评估或替换能力才读 Skill Creator。把这些目录作为按需参考，不扫描运行其中的脚本。项目入口见 [AGENTS.md](../AGENTS.md)。
+先看用户要交付的结果。写新口播时沿用本期证据与编辑流程。非商业中文口播成稿及文本精修默认使用 Lieflat。只有评估或替换能力才读 Skill Creator。把这些目录作为按需参考，不扫描运行其中的脚本。项目入口见 [AGENTS.md](../AGENTS.md)。
 
 ## 当前来源
 
 | 项目与固定提交 | 本地入口及状态 | 许可 |
 |---|---|---|
 | [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic/tree/07e41b240ad41e3831732b2257e491882b6c4ef3/skills) | [Studio](../.agents/skills/cinetic-studio/SKILL.md) 与 [Kit](../.agents/skills/cinetic/SKILL.md) 属于同一上游，整套升级。继续作为新动画首选，保留既有工程路径 | [Studio MIT](../.agents/skills/cinetic-studio/LICENSE.txt) 与 [Kit MIT](../.agents/skills/cinetic/LICENSE.txt) |
-| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) | [完整仓库](humanizer-zh/SKILL.md)，按需试用。只做已有中文的局部编辑。不得自行换论点、推断真实经历或写回已批准稿件 | [MIT](humanizer-zh/LICENSE) |
+| [Lieflat Less AI Tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone/tree/fe77df00a27cf94428632ad449a4aecdcb83db41) © 2026 shiujan | [原生技能](lieflat-less-ai-tone/SKILL.md)，非商业中文精修默认项。保留脚本、判据、研究与案例，仅将两份 README 的宣传图改为上游链接 | [CC BY-NC 4.0](lieflat-less-ai-tone/LICENSE) |
+| [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) | [完整仓库](humanizer-zh/SKILL.md)，仅作选型对照。只做已有中文的局部编辑。不得自行换论点、推断真实经历或写回已批准稿件 | [MIT](humanizer-zh/LICENSE) |
 | [anthropics/skills](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/skill-creator) | [完整 skill-creator 子目录](skill-creator/SKILL.md)，供选型对照和技能验证。默认只用本地方法与离线校验 | [Apache-2.0](skill-creator/LICENSE.txt) |
 
-上游原文与目录均未修改。Claude Code、Codex 与 OpenCode 可按上表直接读取，external 下两个试用项不注册为全局命令。不要与宿主同名能力混用。部分上游脚本会发起其他模型会话、调用 CLI 或启动服务，涉及外部处理、费用或私有数据时先核对实际授权。仅在明确需要时使用。旧的可选 Oil 工具仍按 [集成说明](../integrations/README.md) 单独链接。
+Lieflat 的许可仅适用于其对应目录。Claude Code、Codex 与 OpenCode 可按上表直接读取，external 下各项目不注册为全局命令。不要与宿主同名能力混用。部分上游脚本会发起其他模型会话、调用 CLI 或启动服务，涉及外部处理、费用或私有数据时先核对实际授权。仅在明确需要时使用。旧的可选 Oil 工具仍按 [集成说明](../integrations/README.md) 单独链接。
 
 ## 如何选择和升级
 
@@ -23,13 +24,14 @@
 
 ## 离线核查
 
-在仓库根目录运行。第一条命令检查 Git 树对象，以下两条使用原生校验脚本，quick_validate 需要 PyYAML。结构通过只能证明文件符合检查项。
+在仓库根目录运行。第一条命令检查 Git 树对象，后续命令使用原生校验脚本，quick_validate 需要 PyYAML。结构通过只能证明文件符合检查项。
 
 ```sh
-git rev-parse HEAD:external/humanizer-zh HEAD:external/skill-creator
+git rev-parse HEAD:external/humanizer-zh HEAD:external/skill-creator HEAD:external/lieflat-less-ai-tone
+python3 external/skill-creator/scripts/quick_validate.py external/lieflat-less-ai-tone
 python3 external/skill-creator/scripts/quick_validate.py external/humanizer-zh
 python3 external/humanizer-zh/tests/check_structure.py external/humanizer-zh/tests/fixtures/structure.md examples/selection/structure-edited.md
 python3 -m unittest discover -s tests -v
 ```
 
-对应 Git 树依次为 `ded2b658950f2d854d82c7903fa51aee855cfb44`、`3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6`。Cinetic 的两个树对象见[原有维护说明](../docs/CINETIC.md)。更新来源后同步检查这些记录。
+对应 Git 树依次为 `ded2b658950f2d854d82c7903fa51aee855cfb44`、`3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6`、`b5b4e23d2e4db251e7342f4502e605c6047c1c7b`。Cinetic 的两个树对象见[原有维护说明](../docs/CINETIC.md)。更新来源后同步检查这些记录。
