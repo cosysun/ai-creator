@@ -6,6 +6,10 @@ description: 为 AI 科普起草一篇能直接试讲的中文口播，研究参
 
 由当前对话中的 Agent 负责研究、判断和写作。脚本做本地检索、检查与留档。读 .agents/skills/writing-quality/SKILL.md、.agents/skills/editorial-desk/SKILL.md、docs/CONTENT.md、docs/STYLE-LEARNING.md、docs/CREATIVE-RESEARCH.md 和 knowledge/writing-style.md、editorial-principles.md。不要让用户填写表格、整理 JSON 或执行归档命令。
 
+## 只改表达时
+
+先区分写新稿、推翻论证和润色已有中文。只要求去套话、调整一句或让稿子更好念时，可按 external/humanizer-zh/SKILL.md 做局部候选，保持数据、主张、否定、归因、示例性质、停顿及有意的重复。需要示例见 examples/selection/README.md。无需把同一段交给多个润色工具。保留原稿，发现事实疑点单列。若要更新正式稿或重做结构，仍按下文复核并绑定新版本，旧批准不能沿用。
+
 ## 动笔前
 - 用户只想聊选题时停在讨论。明确要稿时主动完成一轮编辑，只在缺少会改变主张的关键信息时问问题。无工程权限时直接交稿，不宣称已保存。
 - 读本期 context、discussion、decisions、outline、research 和选定的 direction.json。先核查支撑主张的原始资料。事实进 research.md 的 F 编号，实话与真实经历指向 discussion.md 的 D 编号。旧 P 编号可保留并指向 D。个人素材只有在相关且适用时采用。

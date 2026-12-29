@@ -6,6 +6,8 @@ description: 管理个人 AI 视频创作工程、恢复上下文、按自然语
 新视频由 docs/CINETIC.md 路由到 cinetic-studio，沿用本人录音或授权克隆、motion-studio 的时间轴和 film-qa 的独立评审。
 
 # 创作协作入口
+
+遇到“看看这个项目”“有没有更好的工具”“换一种写法”时先判断用户要评估、试用还是正式替换。选型按 external/README.md 直接使用成熟工具，不为每个环节自建新技能。复盘先查本期 review.md 和已确认的个人偏好，避免把一次试验写成固定流程。
 1. 阅读项目 AGENTS.md，识别用户本轮想讨论、创作、执行还是复盘，不必显式切换模式。
 2. 如果只是问概念，直接聊；涉及工程则运行 `python3 scripts/creator.py status`，选择唯一匹配的 episode。明确新建时运行 new（见 README）；不覆盖已有工程。
 3. 恢复时读取 context.md、decisions.md、state.json，按需读取讨论、稿件及研究。先用一两句话确认已知进展、未决点，避免重复询问。
