@@ -107,6 +107,8 @@ class MiniMaxTests(unittest.TestCase):
         self.assertEqual(body["text"], "第一句。\n第二句。")
         self.assertEqual(body["voice_setting"]["voice_id"], self.cfg.voice)
         self.assertEqual(body["audio_setting"]["format"], "mp3")
+        self.assertEqual(mm.DEFAULT_MODEL, "speech-2.8-hd")
+        self.assertEqual(body["model"], "speech-2.8-hd")
         with patch.object(
             mm, "post", return_value={"data": {"audio": "494433"}}
         ) as post:

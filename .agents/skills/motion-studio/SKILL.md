@@ -3,7 +3,7 @@ name: motion-studio
 description: 为每期设计独立的视觉叙事，以校时录音驱动 Cinetic Studio 导演、动画渲染和竖屏审片、字幕及用户确认的正式片。与 Oil Studio 的手工操作分开。
 ---
 
-新片默认执行 docs/CINETIC.md 与 .agents/skills/cinetic-studio/SKILL.md，先取真实音轨，按需选 Python、Canvas 或 cinetic 的 Remotion 套件。用 studio.py cinetic、paint 及 render --cinetic 交接。后面的 director.py、--board、--stage 等路径仅供旧工程或明确指定的任务。
+新片默认执行 docs/CINETIC.md 与 .agents/skills/cinetic-studio/SKILL.md，先取真实音轨，按需选 Python、Canvas 或 cinetic 的 Remotion 套件。用 studio.py cinetic、paint 及 render --cinetic 交接。后面的 director.py、--board、--stage 等路径仅供旧工程或明确指定的任务。中文竖屏知识口播按 docs/CINETIC.md 的 `vertical-explainer-zh`：主画面 `y=240–1560`，字幕 `y=1645–1745`，无边框字幕，每条最多强调 1 个关键词。
 
 # 分镜与审片
 
