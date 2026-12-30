@@ -9,7 +9,7 @@
 | oil-studio-skill | 连接本地 Studio 录剪、字幕、建议、导出 | MIT；依赖商业 Oil Studio 客户端与本地 CLI | 主生产工具，由 App 安装配套版本 |
 | Oil Studio App | 录制屏幕、摄像头与声音、编辑录制工程 | 商业买断授权，非 MIT；macOS 15+ Apple Silicon / Windows 11 x64 Beta | 先免费试录剪再按需要购买导出授权 |
 | oil-slide | 视觉设计稿、可编辑 HTML / PPTX | MIT；实际生图/渲染工具依所选模式 | V0.2 按需辅助讲解 |
-| oil-cover | 真实画面生成多画幅封面 | MIT；Logo 等第三方商标不属于 MIT；脚本模式需 Python/FFmpeg/ZenMux 等 | 后续按需集成 |
+| oil-cover | 真实画面生成多画幅封面 | MIT；Logo 等第三方商标不属于 MIT；脚本模式需 Python/FFmpeg/ZenMux 等；Agent 原生模式可用宿主自带出图 | 按需集成；无付费脚本密钥时默认走宿主出图 |
 | video-publisher-skill | 多平台草稿准备、状态恢复 | MIT；Ego Lite、ego-browser、Node 18+、已登录账号 | V0.3；必须分别授权草稿上传和公开发布 |
 | dsh-oil-creator | 将一期作品组织为本地文件夹的工作台 | MIT；依赖 DSH Desktop 特定服务 | 只借鉴文件理念，不引入插件及 UI |
 | oil-media-skills | 汇总创作能力 | 聚合入口，不推断所有子项目同一许可 | 仅作为发现入口 |

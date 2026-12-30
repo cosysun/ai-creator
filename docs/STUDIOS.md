@@ -70,7 +70,7 @@ export PIXELLE_CONFIG="$HOME/Pixelle-Video/config.yaml"
 
 将示例路径换成本机实际配置位置。按 `tts_models.providers.minimax` 读取 api_key、base_url、default_model 和标记为 `voice_cloning` 的 default_voice_id。启用 use_proxy 时读取 `api_providers.common.local_proxy`。不复制配置，不写回 Pixelle。系统音色、生成音色和未标明来源的默认音色均不自动使用。
 
-也可不设置 PIXELLE_CONFIG，直接在本机的安全环境变量中配置 `MINIMAX_API_KEY` 和 `MINIMAX_VOICE_ID`。不要把密钥发给 Agent 或提交到 Git。环境变量优先，`MINIMAX_BASE_URL` 默认使用国内接口 `https://api.minimaxi.com`，国际接口可选 `https://api.minimax.io`。`MINIMAX_MODEL` 默认沿用 Pixelle 的 `speech-2.8-turbo`。请使用音色所在的同一区域与账户。
+也可不设置 PIXELLE_CONFIG，直接在本机的安全环境变量中配置 `MINIMAX_API_KEY` 和 `MINIMAX_VOICE_ID`。不要把密钥发给 Agent 或提交到 Git。环境变量优先，`MINIMAX_BASE_URL` 默认使用国内接口 `https://api.minimaxi.com`，国际接口可选 `https://api.minimax.io`。中文观点或知识口播默认使用高清表现力档 `MINIMAX_MODEL=speech-2.8-hd`；未设置时适配器也默认 `speech-2.8-hd`，不用 `turbo` 快速档。请使用音色所在的同一区域与账户。
 
 需要查找音色时，可在本机运行 `python3 scripts/minimax_voice.py list`。此命令会访问云端，仅列出克隆音色。若没有设置默认克隆音色，将本人的克隆 ID 设为 MINIMAX_VOICE_ID。新音色可能需要合成一次才会出现在列表中，优先使用已知 ID。
 
@@ -79,7 +79,7 @@ python3 scripts/studio.py voice alarm-demo clone01 --mode clone --own-voice --al
 python3 scripts/studio.py render alarm-demo clone01 cut02 --board examples/alarm/rewrite.json
 ```
 
-一次请求发送整段口播，最多 10000 个字符，默认语速 1.0，可选 `--speed 0.95`。合成后按实际声音在本地识别、校时。用 `status` 查看音轨来源。旧版的本地通用音和本地克隆音轨仍可渲染，不能再新建。
+一次请求发送整段口播，最多 10000 个字符，默认语速 1.0，可选 `--speed 0.95`。合成 2–3 分钟全稿前，先用同一音色和模型合成 10–15 秒代表段落并试听情绪与节奏；未通过不提交全稿。合成后按实际声音在本地识别、校时。用 `status` 查看音轨来源。旧版的本地通用音和本地克隆音轨仍可渲染，不能再新建。
 
 **校时失败时先复用音频。** 返回的 MP3 保存在本期 `recordings/.minimax-clone01/speech.mp3`。若已取回音频却未完成音轨，再次执行相同命令会复用缓存，可追加人工校对的 `--srt`。提交结果未知时不会自动重试。请先核对平台记录，决定是否用新音轨名重新请求。换稿、换音色或换参数要用新音轨名。切换到真人录音时按上一节新建真人音轨，复用分镜即可。
 

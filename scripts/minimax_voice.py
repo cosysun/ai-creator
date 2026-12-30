@@ -12,7 +12,7 @@ from creator import regular
 from narration import audio, RATE
 
 DEFAULT_URL = "https://api.minimaxi.com"
-DEFAULT_MODEL = "speech-2.8-turbo"
+DEFAULT_MODEL = "speech-2.8-hd"
 
 
 @dataclass(frozen=True)
