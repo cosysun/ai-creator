@@ -6,6 +6,8 @@
 
 | 项目与固定提交 | 本地入口及状态 | 许可 |
 |---|---|---|
+| [Microsoft Playwright CLI](https://github.com/microsoft/playwright-cli/tree/030f1f2d2e9462631507ec8a4957d79d5f9ae5c5/skills/playwright-cli) | [原生 Skill 及引用文档](playwright-cli/SKILL.md)，按需读取，外部 CLI 单独安装，见[实景说明](../docs/REAL-SCENES.md) | [Apache-2.0](playwright-cli/LICENSE) |
+| [VHS v2.0.1](https://github.com/charmbracelet/vhs/tree/7952ba1889d6a4349a1e70f4d5c2d00d731dad7a) | 外部 CLI，只引入自编[样例](../examples/v020/terminal.tape)，不内置二进制 | [MIT](https://github.com/charmbracelet/vhs/blob/7952ba1889d6a4349a1e70f4d5c2d00d731dad7a/LICENSE) |
 | [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic/tree/07e41b240ad41e3831732b2257e491882b6c4ef3/skills) | [Studio](../.agents/skills/cinetic-studio/SKILL.md) 与 [Kit](../.agents/skills/cinetic/SKILL.md) 属于同一上游，整套升级。继续作为新动画首选，保留既有工程路径 | [Studio MIT](../.agents/skills/cinetic-studio/LICENSE.txt) 与 [Kit MIT](../.agents/skills/cinetic/LICENSE.txt) |
 | [Lieflat Less AI Tone](https://github.com/larashero3-dotcom/lieflat-less-ai-tone/tree/fe77df00a27cf94428632ad449a4aecdcb83db41) © 2026 shiujan | [原生技能](lieflat-less-ai-tone/SKILL.md)，非商业中文精修默认项。保留脚本、判据、研究与案例，仅将两份 README 的宣传图改为上游链接 | [CC BY-NC 4.0](lieflat-less-ai-tone/LICENSE) |
 | [op7418/Humanizer-zh](https://github.com/op7418/Humanizer-zh/tree/f4518a8eab97b8bfebc66a89d34320a89bef6930) | [完整仓库](humanizer-zh/SKILL.md)，仅作选型对照。只做已有中文的局部编辑。不得自行换论点、推断真实经历或写回已批准稿件 | [MIT](humanizer-zh/LICENSE) |

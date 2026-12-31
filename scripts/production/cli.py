@@ -1,4 +1,4 @@
-"""CLI for the v0.19 production engine."""
+"""CLI for the v0.20 production engine."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from .capture import capture
+from .real_scene import capture_demo, prepare
 from .config import load
 from .cover import load_cover, write_cover
 from .final_video import inspect_video
@@ -17,7 +18,7 @@ from .tts import synthesize
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="ai-creator v0.19 production engine")
+    parser = argparse.ArgumentParser(description="ai-creator v0.20 production engine")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     lay = sub.add_parser("layout", help="打印画幅安全区")
@@ -58,7 +59,20 @@ def main(argv=None):
     cap.add_argument("target")
     cap.add_argument("output")
 
+    demo = sub.add_parser("record-demo", help="仅录制仓库自带的无账号样例")
+    demo.add_argument("kind", choices=["web", "web-local", "terminal"])
+    demo.add_argument("output")
+    scene = sub.add_parser("prepare-scene", help="按真实口播时间裁切并遮罩录屏")
+    scene.add_argument("plan")
+    scene.add_argument("output")
+
     args = parser.parse_args(argv)
+    if args.cmd == "record-demo":
+        print(capture_demo(args.kind, args.output))
+        return 0
+    if args.cmd == "prepare-scene":
+        print(prepare(args.plan, args.output))
+        return 0
     if args.cmd == "layout":
         cfg = load(args.config)
         print(json.dumps(cfg["layout"], ensure_ascii=False, indent=2))
@@ -143,3 +157,4 @@ def main(argv=None):
         print(json.dumps({"ok": ok, "reports": [{"ok": r["ok"], "issues": r["issues"], "aspect": r["aspect"]} for r in reports]}, ensure_ascii=False, indent=2))
         return 0 if ok else 1
     return 1
+

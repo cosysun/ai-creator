@@ -1,4 +1,4 @@
-# ai-creator v0.19.1-preview
+# ai-creator v0.20.0-preview
 
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 
@@ -140,3 +140,7 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 ## v0.15 内容归档（预览）
 
 创作引擎与私人作品库独立管理，通过本地关联和不可覆盖的版本快照追踪口播稿、分镜、字幕、封面和审校记录。见 [双仓库归档指南](docs/CONTENT-ARCHIVE.md)。不要求 Git submodule，也不改变现有制作、审批或发布流程。
+
+## v0.20 实景演示（预览）
+
+[网页、终端与已有录屏接入](docs/REAL-SCENES.md) · 支持本地样例、按口播毫秒区间截取、静态遮罩、Remotion 画中画与独立预览。录制需要单独授权，默认不打开个人浏览器。
