@@ -1,4 +1,4 @@
-# ai-creator v0.19.0-preview
+# ai-creator v0.19.1-preview
 
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 

@@ -50,7 +50,8 @@ def measure_loudness(path):
             "ffmpeg",
             "-hide_banner",
             "-i",
-            str(path),
+            str(Path(path).resolve(strict=True)),
+            "-map", "0:a:0",
             "-af",
             "loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json",
             "-f",
@@ -61,8 +62,16 @@ def measure_loudness(path):
         capture_output=True,
         text=True,
     )
-    blob = proc.stderr[proc.stderr.rfind("{") :]
-    data = json.loads(blob)
+    # FFmpeg 7 may append muxer statistics after loudnorm's JSON.
+    for start in reversed([i for i, char in enumerate(proc.stderr) if char == "{"]):
+        try:
+            data, _ = json.JSONDecoder().raw_decode(proc.stderr[start:])
+            if "input_i" in data and "input_tp" in data:
+                break
+        except ValueError:
+            continue
+    else:
+        raise ValueError("FFmpeg 未返回有效的 loudnorm 统计")
     return {
         "input_i": float(data["input_i"]),
         "input_tp": float(data["input_tp"]),
