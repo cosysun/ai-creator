@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 from contextlib import ExitStack
 import json
 from pathlib import Path
@@ -62,16 +63,27 @@ def main(argv=None):
     demo = sub.add_parser("record-demo", help="仅录制仓库自带的无账号样例")
     demo.add_argument("kind", choices=["web", "web-local", "terminal"])
     demo.add_argument("output")
+    demo.add_argument("--size", default="16:9", help="16:9、3:4、9:16、stage 或 宽x高")
     scene = sub.add_parser("prepare-scene", help="按真实口播时间裁切并遮罩录屏")
     scene.add_argument("plan")
     scene.add_argument("output")
 
     args = parser.parse_args(argv)
-    if args.cmd == "record-demo":
-        print(capture_demo(args.kind, args.output))
-        return 0
-    if args.cmd == "prepare-scene":
-        print(prepare(args.plan, args.output))
+    if args.cmd in ("record-demo", "prepare-scene"):
+        try:
+            if args.cmd == "record-demo":
+                print(capture_demo(args.kind, args.output, args.size))
+            else:
+                print(prepare(args.plan, args.output))
+        except subprocess.CalledProcessError as exc:
+            hint = "，若守护进程受限请改用 web-local" if getattr(args, "kind", "") == "web" else ""
+            parser.error(f"{Path(exc.cmd[0]).name} 执行失败，退出码 {exc.returncode}{hint}")
+        except subprocess.TimeoutExpired as exc:
+            parser.error(f"{Path(exc.cmd[0]).name} 超时，请检查工具或素材")
+        except KeyError as exc:
+            parser.error(f"缺少必填字段 {exc}")
+        except (OSError, ValueError, TypeError, RuntimeError) as exc:
+            parser.error(str(exc))
         return 0
     if args.cmd == "layout":
         cfg = load(args.config)
@@ -157,4 +169,3 @@ def main(argv=None):
         print(json.dumps({"ok": ok, "reports": [{"ok": r["ok"], "issues": r["issues"], "aspect": r["aspect"]} for r in reports]}, ensure_ascii=False, indent=2))
         return 0 if ok else 1
     return 1
-

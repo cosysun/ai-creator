@@ -48,7 +48,7 @@ class RealScenes(unittest.TestCase):
         self.assertLess(frame[20], 10)
         self.assertGreater(frame[120], 240)
         self.assertEqual(json.loads((self.out / "props.json").read_text()),
-                         {"src": "scene.mp4", "startMs": 250, "endMs": 1250})
+                         {"src": "scene.mp4", "startMs": 250, "endMs": 1250, "fps": 30, "width": 160, "height": 90})
         with self.assertRaises(FileExistsError):
             self.prepare()
 
@@ -57,3 +57,79 @@ class RealScenes(unittest.TestCase):
             real_scene.capture_demo("untrusted.tape", self.out)
         with patch("shutil.which", return_value=None), self.assertRaisesRegex(RuntimeError, "vhs"):
             real_scene.capture_demo("terminal", self.out)
+
+    def test_failed_capture_can_retry_and_only_media_survives(self):
+        def record(kind, folder, width, height):
+            self.assertEqual((width, height), (960, 760))
+            (folder / "browser.json").touch()
+            (folder / ".playwright-cli").mkdir()
+            result = folder / "web.webm"
+            result.write_bytes(b"demo")
+            return result
+
+        with patch.object(real_scene, "_record", side_effect=record), \
+             patch.object(real_scene, "duration", side_effect=[ValueError("invalid"), 2]):
+            with self.assertRaises(ValueError):
+                real_scene.capture_demo("web", self.out, "stage")
+            self.assertEqual(list(self.root.iterdir()), [])
+            result = real_scene.capture_demo("web", self.out, "stage")
+            self.assertEqual(list(self.out.iterdir()), [result])
+            with self.assertRaises(FileExistsError):
+                real_scene.capture_demo("web", self.out)
+            self.assertEqual(result.read_bytes(), b"demo")
+
+    def test_recorders_receive_custom_dimensions(self):
+        def fake(cmd, cwd, **kwargs):
+            if "demo.tape" in cmd:
+                tape = (cwd / "demo.tape").read_text()
+                self.assertIn("Set Width 1080", tape)
+                self.assertIn("Set Height 1440", tape)
+                (cwd / "terminal.mp4").write_bytes(b"file")
+            elif "video-start" in cmd:
+                self.assertIn("--size=1080x1440", cmd)
+                (cwd / "web.webm").write_bytes(b"file")
+            elif cmd[1].endswith("record-demo.cjs"):
+                self.assertEqual(cmd[-2:], ["1080", "1440"])
+                (cwd / "web.webm").write_bytes(b"file")
+
+        with patch("shutil.which", return_value="demo"), patch("subprocess.run", side_effect=fake), \
+             patch("time.sleep"), patch.object(real_scene, "duration", return_value=1):
+            for kind in ("web", "terminal", "web-local"):
+                output = self.root / kind
+                file = real_scene.capture_demo(kind, output, "3:4")
+                self.assertEqual(list(output.iterdir()), [file])
+
+    def test_cli_errors(self):
+        self.plan.write_text("{")
+        for args in (["prepare-scene", str(self.plan)], ["prepare-scene", "missing-plan.json"],
+                     ["record-demo", "terminal", "--size", "1x1"]):
+            result = subprocess.run([sys.executable, str(ROOT/"scripts/engine.py"), *args, str(self.out)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(self.out.exists())
+
+    def test_webm_crop_and_fps(self):
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:d=2",
+                        "-c:v", "libvpx-vp9", str(self.root/"test.webm")], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                        "anullsrc=r=48000:cl=mono:d=2", str(self.root/"voice.wav")], check=True)
+        with self.assertRaises(ValueError):
+            self.prepare(crop=[5000, 0, 8000, 8000])
+        self.prepare(video="test.webm", crop=[2500, 0, 5000, 10000], fps=24)
+        props = json.loads((self.out/"props.json").read_text())
+        self.assertEqual((props["width"], props["height"], props["fps"]), (160, 180, 24))
+
+    def test_odd_rotated_input(self):
+        def run(*args):
+            subprocess.run(["ffmpeg", "-v", "error", *args], cwd=self.root, check=True)
+        run("-f", "lavfi", "-i", "testsrc=s=321x181:d=2", "-c:v", "libx264", "-pix_fmt", "yuv444p", "odd.mp4")
+        help_text = subprocess.check_output(["ffmpeg", "-hide_banner", "-h", "full"], text=True)
+        if "-display_rotation" in help_text:
+            run("-display_rotation:v:0", "90", "-i", "odd.mp4", "-c", "copy", "rotated.mp4")
+        else:
+            run("-i", "odd.mp4", "-c", "copy", "-metadata:s:v:0", "rotate=90", "rotated.mp4")
+        run("-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono:d=2", "voice.wav")
+        self.prepare(video="rotated.mp4", review="masked", masks=[[0, 0, 5000, 10000]])
+        props = json.loads((self.out/"props.json").read_text())
+        self.assertEqual((props["width"], props["height"]), (180, 320))

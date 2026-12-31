@@ -12,9 +12,13 @@
 
 ```bash
 python3 scripts/engine.py record-demo web episodes/demo/web
-python3 scripts/engine.py record-demo web-local episodes/demo/local
-python3 scripts/engine.py record-demo terminal episodes/demo/terminal
+python3 scripts/engine.py record-demo web-local episodes/demo/local --size 3:4
+python3 scripts/engine.py record-demo terminal episodes/demo/terminal --size stage
 ```
+
+三条路径都支持 `--size`。默认 16:9 为 1280×720。3:4 为 1080×1440，9:16 为 1080×1920。嵌入 v0.19 的 3:4 中段舞台时优先选 stage（960×760），避免将整张竖屏缩进中段。自定义尺寸如 1200x900，每边须为 320 到 4096 之间的偶数。
+
+录制及片段导出先在同级临时目录中运行，成功后只保留目标文件。常规失败会清理临时目录，可用原路径重试。已有输出禁止覆盖。web 受本地套接字限制时可显式改用 web-local。
 
 ## 私有工程接入
 
@@ -24,9 +28,17 @@ python3 scripts/engine.py record-demo terminal episodes/demo/terminal
 
 ```bash
 python3 scripts/engine.py prepare-scene episodes/demo/plan.json episodes/demo/ready
-python3 scripts/engine.py qa-video episodes/demo/ready/scene.mp4
 cd motion
 npx --no-install remotion render src/v020/preview.tsx RealScenePreview ../episodes/demo/preview.mp4 --props=../episodes/demo/ready/props.json --public-dir=../episodes/demo/ready
 ```
 
 ready 只保留 scene.mp4 和 props.json。独立预览按片段长度从零播放并带声。正式工程把各段分别放入私有 public 目录的不同子目录，将 props 的 src 改为对应的相对路径，在主时间轴的舞台中放入 `<RealScene {...props} />`。使用原口播主轨，组件按实际 FPS 从毫秒换算帧并静音，完整显示原画面。不要再次叠加起点。多段须核查边界和遮挡。最终成片再跑 qa-video 并独立看听。短片的响度指标不能替代全片判断。
+
+
+## 局部放大和预览
+
+计划可选 `"crop": [2500, 0, 5000, 10000]`，表示取原画面中间一半宽度。坐标以自动转正后的完整画面为准，先遮罩，再裁切，最后调整为偶数尺寸。放大区域需要人工检查边缘和操作焦点。可指定整数 `fps`（1–120，默认 30），预览读取导出文件的实际宽高和计划帧率，旧版参数缺失时回退到 1280×720、30 fps。
+
+`RealWebFrame` 默认保留截图模式。添加 video 属性后传入可播放的 src，默认静音。正式镜头使用 `<RealScene {...props} theme="editorial-minimal" />`，极简主题隐藏模拟地址栏。默认 contain 保留完整画面，按需用 `fit="cover"` 居中填满，注意可能切掉边缘。普通主题可选 framed 显示窗口栏。正式片段使用主合成帧率定位。
+
+对短片段先核查时间、画面与遮罩。qa-video 使用全片响度门槛，单个停顿或短促语句可能误报。请对最终混音后的完整 MP4 运行 `python3 scripts/engine.py qa-video final.mp4`。

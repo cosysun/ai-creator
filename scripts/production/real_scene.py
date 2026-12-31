@@ -1,5 +1,7 @@
 """Native demo capture and local, narration-aligned evidence preparation."""
 import json
+from contextlib import contextmanager
+import re
 import math
 import os
 from pathlib import Path
@@ -13,7 +15,45 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = ROOT / "examples/v020"
 
 
-def capture_demo(kind, output):
+SIZES = {"16:9": "1280x720", "3:4": "1080x1440", "9:16": "1080x1920", "stage": "960x760"}
+
+
+def dimensions(size):
+    value = SIZES.get(size, size)
+    if not re.fullmatch(r"[0-9]{3,4}x[0-9]{3,4}", value):
+        raise ValueError("尺寸应为 16:9、3:4、9:16、stage 或 宽x高")
+    w, h = map(int, value.split("x"))
+    if not all(320 <= n <= 4096 and n % 2 == 0 for n in (w, h)):
+        raise ValueError("宽高须为 320–4096 的偶数")
+    return w, h
+
+
+@contextmanager
+def staging(output):
+    target = Path(output).absolute()
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(f"目录已存在，请换用新路径：{target}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".scene-") as tmp:
+        work = Path(tmp)
+        ready = work / "ready"
+        ready.mkdir(mode=0o700)
+        yield work, ready
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(f"目标路径已被占用：{target}")
+        ready.rename(target)
+
+
+def capture_demo(kind, output, size="16:9"):
+    width, height = dimensions(size)
+    with staging(output) as (folder, ready):
+        result = _record(kind, folder, width, height)
+        duration(result, "v:0")
+        result.rename(ready / result.name)
+    return Path(output).absolute() / result.name
+
+
+def _record(kind, folder, width, height):
     """Only run repository demos. A user-supplied tape would be arbitrary shell code."""
     if kind not in ("web", "web-local", "terminal"):
         raise ValueError("unknown demo")
@@ -21,14 +61,16 @@ def capture_demo(kind, output):
     binary = shutil.which(tool)
     if not binary:
         raise RuntimeError(f"缺少 {tool}，安装说明见 docs/REAL-SCENES.md")
-    folder = Path(output).resolve()
-    folder.mkdir(parents=True, exist_ok=False, mode=0o700)
     if kind == "web-local":
         result = folder / "web.webm"
-        subprocess.run([binary, str(ROOT / "scripts/record-demo.cjs")], cwd=folder, check=True, timeout=60)
+        subprocess.run([binary, str(ROOT / "scripts/record-demo.cjs"), str(width), str(height)], cwd=folder, check=True, timeout=60)
     elif kind == "terminal":
         result = folder / "terminal.mp4"
-        subprocess.run([binary, str(EXAMPLES / "terminal.tape")], cwd=folder, check=True, timeout=120)
+        tape = (EXAMPLES / "terminal.tape").read_text(encoding="utf-8")
+        for name, value in (("Width", width), ("Height", height), ("FontSize", max(12, min(36, width // 32)))):
+            tape = re.sub(rf"(?m)^Set {name} [0-9]+$", f"Set {name} {value}", tape)
+        (folder / "demo.tape").write_text(tape, encoding="utf-8")
+        subprocess.run([binary, "demo.tape"], cwd=folder, check=True, timeout=120)
     else:
         result = folder / "web.webm"
         session = "-s=demo" + uuid.uuid4().hex[:10]
@@ -53,8 +95,8 @@ def capture_demo(kind, output):
                     config = {"browser": {"browserName": "chromium", "launchOptions": options}}
                     (folder / "browser.json").write_text(json.dumps(config), encoding="utf-8")
                     run("open", f"http://127.0.0.1:{server.server_port}/", "--config=browser.json")
-                    run("resize", "1280", "720")
-                    run("video-start", result.name, "--cursor", "--fps=30", "--size=1280x720")
+                    run("resize", str(width), str(height))
+                    run("video-start", result.name, "--cursor", "--fps=30", f"--size={width}x{height}")
                     try:
                         time.sleep(1)
                         run("press", "Enter")
@@ -84,12 +126,17 @@ def duration(path, track):
     return seconds
 
 
-def mask_filter(rect):
+def rectangle(rect):
     if not isinstance(rect, list) or len(rect) != 4 or any(type(x) is not int for x in rect):
-        raise ValueError("遮罩须为整数 [x,y,w,h]")
+        raise ValueError("矩形须为整数 [x,y,w,h]")
     x, y, w, h = rect
     if min(x, y) < 0 or min(w, h) <= 0 or x + w > 10000 or y + h > 10000:
-        raise ValueError("遮罩越界")
+        raise ValueError("矩形越界")
+    return x, y, w, h
+
+
+def mask_filter(rect):
+    x, y, w, h = rectangle(rect)
     return (f"drawbox=x=iw*{x}/10000:y=ih*{y}/10000:"
             f"w=iw*{w}/10000:h=ih*{h}/10000:color=black:t=fill")
 
@@ -97,12 +144,21 @@ def mask_filter(rect):
 def prepare(plan_path, output):
     plan_path = Path(plan_path).resolve(strict=True)
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    if not isinstance(plan, dict):
+        raise ValueError("计划文件必须为 JSON 对象")
     if plan.get("review") not in ("clear", "masked"):
         raise ValueError("先人工核验隐私与使用权，指定 review")
     masks = plan.get("masks", [])
     if not isinstance(masks, list) or bool(masks) != (plan["review"] == "masked"):
         raise ValueError("遮罩与 review 不一致")
     filters = [mask_filter(rect) for rect in masks]
+    # Coordinates are relative to the upright source. Redact before cropping.
+    if "crop" in plan:
+        x, y, w, h = rectangle(plan["crop"])
+        filters.append(f"crop=iw*{w}/10000:ih*{h}/10000:iw*{x}/10000:ih*{y}/10000:exact=1")
+    fps = plan.get("fps", 30)
+    if type(fps) is not int or not 1 <= fps <= 120:
+        raise ValueError("fps 必须是 1–120 的整数")
     start, end, offset = (plan[k] for k in ("start_ms", "end_ms", "source_ms"))
     if any(type(t) is not int or t < 0 for t in (start, end, offset)) or end <= start:
         raise ValueError("时间应为非负整数毫秒且结束晚于开始")
@@ -112,18 +168,26 @@ def prepare(plan_path, output):
     seconds = (end - start) / 1000
     if end / 1000 > duration(voice, "a:0") or offset / 1000 + seconds > duration(src, "v:0") + 0.001:
         raise ValueError("口播或实景素材时长不足")
-    dest = Path(output).resolve()
-    dest.mkdir(parents=True, exist_ok=False, mode=0o700)
+    with staging(output) as (_, dest):
+        _export(src, voice, start, end, offset, seconds, filters, fps, dest)
+    return Path(output).absolute() / "scene.mp4"
+
+
+def _export(src, voice, start, end, offset, seconds, filters, fps, dest):
     clip = dest / "scene.mp4"
-    filters += ["scale=trunc(iw/2)*2:trunc(ih/2)*2", "fps=30", "format=yuv420p"]
+    filters += ["scale=trunc(iw/2)*2:trunc(ih/2)*2", f"fps={fps}", "format=yuv420p"]
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-n", "-ss", str(offset / 1000),
         "-i", str(src), "-ss", str(start / 1000), "-i", str(voice), "-t", str(seconds),
         "-map", "0:v:0", "-map", "1:a:0", "-map_metadata", "-1", "-map_chapters", "-1",
         "-vf", ",".join(filters), "-c:v", "libx264", "-crf", "17", "-c:a", "aac",
         "-b:a", "192k", "-movflags", "+faststart", str(clip)], check=True)
-    if any(abs(duration(clip, stream) - seconds) > 0.05 for stream in ("v:0", "a:0")):
+    if any(abs(duration(clip, stream) - seconds) > max(0.05, 1 / fps) for stream in ("v:0", "a:0")):
         raise ValueError("导出时长不符，禁止交付")
-    props = {"src": "scene.mp4", "startMs": start, "endMs": end}
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                            "-show_entries", "stream=width,height", "-of", "json", str(clip)],
+                           check=True, text=True, capture_output=True)
+    size = json.loads(probe.stdout)["streams"][0]
+    props = {"src": "scene.mp4", "startMs": start, "endMs": end, "fps": fps,
+             "width": size["width"], "height": size["height"]}
     (dest / "props.json").write_text(json.dumps(props, indent=2) + "\n", encoding="utf-8")
-    return clip

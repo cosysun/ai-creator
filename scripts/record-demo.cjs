@@ -8,7 +8,7 @@ const {chromium} = require(require.resolve('playwright', {
 async function record() {
   const browser = await chromium.launch({executablePath: process.env.AI_CREATOR_CHROME});
   try {
-    const viewport = {width: 1280, height: 720};
+    const viewport = {width: Number(process.argv[2] ?? 1280), height: Number(process.argv[3] ?? 720)};
     const page = await browser.newPage({viewport, recordVideo: {dir: '.', size: viewport}});
     const video = page.video();
     await page.goto(pathToFileURL(path.resolve(__dirname, '../examples/v020/web.html')).href);
