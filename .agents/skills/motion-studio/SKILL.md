@@ -16,6 +16,8 @@ description: 为每期设计独立的视觉叙事，以校时录音驱动 Cineti
 
 v0.14 新场景生产优先读 docs/SCENE-PRODUCTION.md：按真实 cue 写语义分镜，建立独立可调场景、资产与带声预演；先局部验证并用布局诊断定位，随后走已有正式门禁。
 
+v0.19 多画幅互动组件、BrandKit 与预渲染质检见 docs/COMPONENTS-V019.md。竖屏若走 v0.19 引擎，使用 y=220–1380 舞台和 y=1430–1510 字幕；继续 Cinetic 旧预设时仍用 docs/CINETIC.md 的 `vertical-explainer-zh`。
+
 按 docs/VISUAL-EXPRESSION.md 实施视觉表达 SOP。先确认真实音轨，再按理解任务设计画面；以本期差异最大的带声场景验证材质、主体和动作。避免无意义常驻栏、重复字幕或无关素材。局部场景原音轨预演、逐帧外层几何诊断、实际转场中间帧和新版复验结合。组装沿用连续原声，最终门禁不变。
 
 分镜阶段逐段执行 docs/VISUAL-EXPRESSION.md 的角色出镜判断，在现有构图说明中记下取舍。若采用角色，明确其动作提供的信息和退场时机。

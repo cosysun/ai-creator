@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "title": "Why the countdown is not the decision",
+  "format": "concept",
+  "aspect": "3:4",
+  "tts": {
+    "provider": "minimax",
+    "speaker": "YOUR_SPEAKER_ID",
+    "speech_rate": 0
+  },
+  "brand": {
+    "name": "BrandName",
+    "tagline": "机制先于结论",
+    "show_host": false,
+    "show_mascot": true,
+    "takeaway": "倒计时结束不等于系统已经做完判断。",
+    "choices": [
+      {"id": "A", "label": "先看时钟"},
+      {"id": "B", "label": "先看门槛"},
+      {"id": "C", "label": "先看失败态"}
+    ],
+    "host_avatar": {
+      "src": "assets/v019/host-avatar.svg",
+      "expression": "thinking",
+      "mascot": "assets/v019/mascot.svg"
+    }
+  },
+  "scenes": [
+    {"id": "hook", "chapter": "Hook", "component": "countdown", "caption": "数字走到零之前发生了什么", "keyword": "零", "index": 1, "props": {"value": "03"}},
+    {"id": "news", "chapter": "Signal", "component": "breaking-ekg", "caption": "突发通知不等于已经生效", "keyword": "生效", "index": 2},
+    {"id": "toggle", "chapter": "Signal", "component": "toggle-group", "caption": "开关从绿翻到红才是状态", "keyword": "状态", "index": 3},
+    {"id": "gate", "chapter": "Gate", "component": "lab-gate", "caption": "训练结束还要过发布闸门", "keyword": "闸门", "index": 4},
+    {"id": "web", "chapter": "Source", "component": "evidence:browser-news", "caption": "原页细字抽到侧栏再读", "keyword": "侧栏", "index": 5, "props": {"title": "Release note", "note": "Gate required"}},
+    {"id": "topo", "chapter": "Source", "component": "node-topology", "caption": "虚线表示尚未接通的依赖", "keyword": "依赖", "index": 6},
+    {"id": "gauge", "chapter": "Cost", "component": "resource-gauge", "caption": "资源见顶时先停扩展", "keyword": "资源", "index": 7, "props": {"value": 86}},
+    {"id": "end", "chapter": "Close", "component": "outro", "caption": "评论区留下你的选择", "keyword": "选择", "index": 8}
+  ]
+}

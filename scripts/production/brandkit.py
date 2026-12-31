@@ -1,0 +1,66 @@
+"""Persistent header, HostAvatar slot, and format-specific outros."""
+
+from .layout import ACCENT, INK, PAPER
+
+EXPRESSIONS = {
+    "smile": "M54 64c4 6 16 6 20 0",
+    "curious": "M56 66c6 2 12 0 16-3",
+    "surprised": "M60 66a4 5 0 1 0 8 0a4 5 0 1 0 -8 0",
+    "calm": "M54 64c4 5 16 5 20 0",
+    "presenting": "M52 63c6 7 18 7 24 0",
+    "thinking": "M56 66h16",
+    "laptop": "M54 65c5 4 15 4 20 0",
+}
+
+
+def chapter_label(index, title):
+    return f"{int(index):02d} / {title}"
+
+
+def header_state(scene, brand, spec):
+    return {
+        "chapter": chapter_label(scene.get("index", 1), scene.get("chapter", "")),
+        "brand": brand.get("name") or "BrandName",
+        "show_host": bool(brand.get("show_host")),
+        "show_mascot": bool(brand.get("show_mascot", True)),
+        "expression": (brand.get("host_avatar") or {}).get("expression", "calm"),
+        "avatar_src": (brand.get("host_avatar") or {}).get("src") or "assets/v019/host-avatar.svg",
+        "mascot_src": (brand.get("host_avatar") or {}).get("mascot") or "assets/v019/mascot.svg",
+        "chapter_box": spec["chapter"],
+        "avatar_box": spec["avatar"],
+    }
+
+
+def outro_for(fmt, brand):
+    if fmt in ("tool", "workflow"):
+        return {
+            "kind": "cta",
+            "avatar": True,
+            "tagline": brand.get("tagline") or "把复杂技术讲清楚",
+            "cta": brand.get("cta") or "Follow / Save",
+        }
+    return {
+        "kind": "choice",
+        "takeaway": brand.get("takeaway") or "先看机制，再下结论。",
+        "choices": brand.get("choices")
+        or [
+            {"id": "A", "label": "先看演示"},
+            {"id": "B", "label": "先看原理"},
+            {"id": "C", "label": "先看边界"},
+        ],
+        "cta": "Comment A / B / C",
+    }
+
+
+def avatar_svg(expression="calm"):
+    mouth = EXPRESSIONS.get(expression, EXPRESSIONS["calm"])
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">'
+        f'<circle cx="64" cy="64" r="62" fill="{PAPER}" stroke="{INK}" stroke-width="3"/>'
+        f'<circle cx="64" cy="54" r="22" fill="#F3D2B3"/>'
+        f'<path d="M30 112c6-24 22-34 34-34s28 10 34 34" fill="#2F5D50"/>'
+        f'<circle cx="56" cy="52" r="3" fill="{INK}"/>'
+        f'<circle cx="72" cy="52" r="3" fill="{INK}"/>'
+        f'<path d="{mouth}" fill="none" stroke="{INK}" stroke-width="2.4" stroke-linecap="round"/>'
+        f"</svg>"
+    )

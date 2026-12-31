@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "title": "A short on locked simulation paths",
+  "format": "short",
+  "aspect": "9:16",
+  "tts": {
+    "provider": "doubao",
+    "speaker": "YOUR_SPEAKER_ID",
+    "speech_rate": 5,
+    "context_texts": ["口语、短句、重点清楚"]
+  },
+  "brand": {
+    "name": "BrandName",
+    "tagline": "把复杂技术讲清楚",
+    "show_host": true,
+    "show_mascot": true,
+    "cta": "Follow / Save",
+    "host_avatar": {
+      "src": "assets/v019/host-avatar.svg",
+      "expression": "curious",
+      "mascot": "assets/v019/mascot.svg"
+    }
+  },
+  "scenes": [
+    {"id": "slam", "chapter": "Cost", "component": "coin-gavel", "caption": "这个报价已经被否决", "keyword": "否决", "index": 1},
+    {"id": "sandbox", "chapter": "Sim", "component": "sandbox-flow", "caption": "淘汰路径后只留一条锁", "keyword": "锁", "index": 2},
+    {"id": "chat", "chapter": "Ask", "component": "chat-sim", "caption": "延迟徽章提醒这不是即时答案", "keyword": "延迟", "index": 3},
+    {"id": "window", "chapter": "Demo", "component": "evidence:window-card", "caption": "演示窗口不要顶到字幕", "keyword": "字幕", "index": 4, "props": {"title": "Sandbox UI"}},
+    {"id": "map", "chapter": "Map", "component": "vector-map", "caption": "图钉只标真正跑过的节点", "keyword": "节点", "index": 5},
+    {"id": "compare", "chapter": "Choice", "component": "compare-cards", "caption": "被划掉的方案不要再讲一遍", "keyword": "划掉", "index": 6},
+    {"id": "bars", "chapter": "Work", "component": "subagent-bars", "caption": "三条进度分开看才不会混", "keyword": "进度", "index": 7},
+    {"id": "end", "chapter": "Close", "component": "outro", "caption": "关注后按这三步自己核对", "keyword": "核对", "index": 8}
+  ]
+}

@@ -1,4 +1,4 @@
-# ai-creator v0.18.0-preview
+# ai-creator v0.19.0-preview
 
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 
@@ -132,6 +132,10 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 
 ### v0.14.1 视觉表达质量标准（预览）
 [AI 科普视觉表达 SOP](docs/VISUAL-EXPRESSION.md) 将先声音、再语义分镜、同一期视觉统一而构图多样、高风险样片、独立动态复核和局部返工纳入共同流程。三宿主的美术指导、动画导演、视觉评审与终审职责同步；保留正式审批门禁。
+
+## v0.19 高密度互动制作引擎（预览）
+
+多画幅版式、Doubao / MiniMax TTS 适配、广播级混音、BrandKit、证据容器、互动组件和预渲染质检见 [COMPONENTS-V019.md](docs/COMPONENTS-V019.md)。从 v0.18 升级见 [MIGRATION-V019.md](docs/MIGRATION-V019.md)。默认仍是本人录音优先；云端合成须明确授权。样例配置在 `examples/v019/`，不含真实账号或密钥。
 
 ## v0.15 内容归档（预览）
 

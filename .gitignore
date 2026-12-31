@@ -40,3 +40,7 @@ motion/bs13-stage*.mjs
 
 # Private content-repository association (machine-local)
 .creator.local.json
+
+# v0.19 local smoke / QA outputs
+/tmp-v019/
+examples/v019/.smoke/

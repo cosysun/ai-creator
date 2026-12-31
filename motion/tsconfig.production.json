@@ -4,6 +4,7 @@
     "src/production/**/*",
     "src/episodes/v14/**/*",
     "src/examples/scene-production.tsx",
+    "src/v019/**/*",
     "src/episodes/v14-expressive/**/*"
   ]
 }
