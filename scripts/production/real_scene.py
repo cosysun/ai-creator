@@ -141,6 +141,26 @@ def mask_filter(rect):
             f"w=iw*{w}/10000:h=ih*{h}/10000:color=black:t=fill")
 
 
+def focus_track(plan, length):
+    cues = plan.get("focus", [])
+    if not isinstance(cues, list):
+        raise ValueError("focus 必须是数组")
+    previous = 0
+    for cue in cues:
+        if not isinstance(cue, dict) or set(cue) != {"at", "rect", "zoom"}:
+            raise ValueError("焦点需要 at、rect、zoom")
+        at = cue["at"]
+        if (not isinstance(at, list) or len(at) != 4 or any(type(t) is not int for t in at)
+                or not previous <= at[0] < at[1] < at[2] < at[3] <= length):
+            raise ValueError("焦点时刻须递增，在片段内且不可重叠")
+        _, _, w, h = rectangle(cue["rect"])
+        zoom = cue["zoom"]
+        if type(zoom) not in (int, float) or not 1 <= zoom <= min(3, 10000 / max(w, h)):
+            raise ValueError("放大倍率须在 1–3 内且保留完整目标")
+        previous = at[3]
+    return cues
+
+
 def prepare(plan_path, output):
     plan_path = Path(plan_path).resolve(strict=True)
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
@@ -162,6 +182,7 @@ def prepare(plan_path, output):
     start, end, offset = (plan[k] for k in ("start_ms", "end_ms", "source_ms"))
     if any(type(t) is not int or t < 0 for t in (start, end, offset)) or end <= start:
         raise ValueError("时间应为非负整数毫秒且结束晚于开始")
+    focus = focus_track(plan, end - start)
     src, voice = [(plan_path.parent / plan[key]).resolve(strict=True) for key in ("video", "narration")]
     if not src.is_file() or not voice.is_file():
         raise ValueError("需要本地媒体文件")
@@ -169,11 +190,11 @@ def prepare(plan_path, output):
     if end / 1000 > duration(voice, "a:0") or offset / 1000 + seconds > duration(src, "v:0") + 0.001:
         raise ValueError("口播或实景素材时长不足")
     with staging(output) as (_, dest):
-        _export(src, voice, start, end, offset, seconds, filters, fps, dest)
+        _export(src, voice, start, end, offset, seconds, filters, fps, dest, focus)
     return Path(output).absolute() / "scene.mp4"
 
 
-def _export(src, voice, start, end, offset, seconds, filters, fps, dest):
+def _export(src, voice, start, end, offset, seconds, filters, fps, dest, focus):
     clip = dest / "scene.mp4"
     filters += ["scale=trunc(iw/2)*2:trunc(ih/2)*2", f"fps={fps}", "format=yuv420p"]
     subprocess.run([
@@ -190,4 +211,6 @@ def _export(src, voice, start, end, offset, seconds, filters, fps, dest):
     size = json.loads(probe.stdout)["streams"][0]
     props = {"src": "scene.mp4", "startMs": start, "endMs": end, "fps": fps,
              "width": size["width"], "height": size["height"]}
+    if focus:
+        props["focus"] = focus
     (dest / "props.json").write_text(json.dumps(props, indent=2) + "\n", encoding="utf-8")

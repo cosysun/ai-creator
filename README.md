@@ -1,4 +1,6 @@
-# ai-creator v0.20.0-preview
+# ai-creator v0.21.0-preview
+
+[v0.21 镜头设计与动效白模](docs/FOCUS.md) · 给已审查的实景加局部推近、停留与回撤，或对照同一动作的白模与上色小样。
 
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 

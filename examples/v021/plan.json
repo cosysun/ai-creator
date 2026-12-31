@@ -1,0 +1,12 @@
+{
+  "video": "demo.mp4",
+  "narration": "voice.wav",
+  "start_ms": 1000,
+  "end_ms": 5000,
+  "source_ms": 0,
+  "review": "pending",
+  "masks": [],
+  "focus": [
+    {"at": [600, 1200, 2600, 3300], "rect": [5000, 4000, 4000, 2000], "zoom": 1.8}
+  ]
+}
