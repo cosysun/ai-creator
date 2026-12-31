@@ -19,6 +19,38 @@ def chrome_bin():
     raise RuntimeError("未找到 Chrome/Chromium，无法渲染 HTML 画面")
 
 
+def dump_dom(html_path, width, height, timeout=20):
+    html_path = Path(html_path).resolve()
+    with tempfile.TemporaryDirectory(prefix="v019-chrome-") as profile:
+        cmd = [
+            chrome_bin(),
+            "--headless=new",
+            "--disable-gpu",
+            "--no-sandbox",
+            "--no-first-run",
+            "--disable-dev-shm-usage",
+            f"--user-data-dir={profile}",
+            f"--window-size={int(width)},{int(height)}",
+            "--dump-dom",
+            html_path.as_uri(),
+        ]
+        proc = subprocess.Popen(
+            cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        try:
+            out, _ = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            out, _ = proc.communicate(timeout=3)
+    return (out or b"").decode("utf-8", "replace")
+
+
 def screenshot(html_path, png_path, width, height, timeout=20):
     html_path = Path(html_path).resolve()
     png_path = Path(png_path).resolve()

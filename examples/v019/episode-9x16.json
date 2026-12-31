@@ -10,7 +10,7 @@
     "context_texts": ["口语、短句、重点清楚"]
   },
   "brand": {
-    "name": "BrandName",
+    "name": "TechBrief",
     "tagline": "把复杂技术讲清楚",
     "show_host": true,
     "show_mascot": true,
@@ -28,7 +28,7 @@
     {"id": "window", "chapter": "Demo", "component": "evidence:window-card", "caption": "演示窗口不要顶到字幕", "keyword": "字幕", "index": 4, "props": {"title": "Sandbox UI"}},
     {"id": "map", "chapter": "Map", "component": "vector-map", "caption": "图钉只标真正跑过的节点", "keyword": "节点", "index": 5},
     {"id": "compare", "chapter": "Choice", "component": "compare-cards", "caption": "被划掉的方案不要再讲一遍", "keyword": "划掉", "index": 6},
-    {"id": "bars", "chapter": "Work", "component": "subagent-bars", "caption": "三条进度分开看才不会混", "keyword": "进度", "index": 7},
+    {"id": "ladder", "chapter": "Work", "component": "vertical-timeline-ladder", "caption": "四档步骤分开看才不会混", "keyword": "步骤", "index": 7},
     {"id": "end", "chapter": "Close", "component": "outro", "caption": "关注后按这三步自己核对", "keyword": "核对", "index": 8}
   ]
 }

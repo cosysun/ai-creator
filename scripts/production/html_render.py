@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from .brandkit import avatar_svg, header_state, outro_for
-from .layout import ACCENT, INK, PAPER, highlight_caption, subtitle_style
+from .layout import ACCENT, INK, PAPER, dual_headline, highlight_caption, subtitle_style
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,20 +21,25 @@ def _box(box):
 
 
 def paper_css(spec):
+    badge = int(spec.get("badge_min") or 24)
+    body = int(spec.get("body_min") or 28)
     return f"""
+    *{{box-sizing:border-box;}}
     html,body{{margin:0;padding:0;background:{PAPER};color:{INK};
-      font-family:'WenQuanYi Micro Hei','Noto Sans CJK SC',sans-serif;}}
+      font-family:'WenQuanYi Micro Hei','Noto Sans CJK SC',sans-serif;font-size:{body}px;}}
     .canvas{{position:relative;width:{spec['width']}px;height:{spec['height']}px;overflow:hidden;
       background-color:{PAPER};
       background-image:linear-gradient(#efeae2 1px,transparent 1px),linear-gradient(90deg,#efeae2 1px,transparent 1px);
       background-size:24px 24px;}}
-    .abs{{position:absolute;box-sizing:border-box;}}
-    .pill{{display:flex;align-items:center;padding:0 16px;border-radius:999px;background:#fff;
-      border:1px solid #e6e0d6;font-weight:700;font-size:22px;}}
+    .abs, .card, .pill{{box-sizing:border-box;}}
+    .abs{{position:absolute;}}
+    .pill{{display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:#fff;
+      border:1px solid #e6e0d6;font-weight:700;font-size:{badge}px;}}
     .card{{background:#fffdf8;border:1px solid #e6e0d6;border-radius:20px;
-      box-shadow:0 10px 30px rgba(28,25,23,.08);padding:20px;}}
-    .muted{{color:#6B6560;}}
+      box-shadow:0 10px 30px rgba(28,25,23,.08);padding:20px;font-size:{body}px;}}
+    .muted{{color:#6B6560;font-size:{body}px;}}
     .accent{{color:{ACCENT};}}
+    h2,h3{{margin:0 0 12px;font-size:{max(body+4, 36)}px;}}
     """
 
 
@@ -46,10 +51,36 @@ def subtitle_html(text, keyword, spec):
         inner += f'<span class="accent">{_esc(parts["keyword"])}</span>'
         inner += _esc(parts["after"])
     box = spec["subtitle"]
+    size = int(spec.get("subtitle_size") or 36)
+    weight = 800 if spec.get("editorial") else 750
+    color = style["color"]
+    shadow = style["shadow"]
+    if spec.get("alert"):
+        color = "#FAF8F4"
+        shadow = "0 1px 10px rgba(0,0,0,.45)"
     return (
-        f'<div class="abs" data-role="subtitle" style="{_box(box)}display:flex;align-items:center;'
-        f'justify-content:center;text-align:center;font-size:36px;font-weight:750;color:{style["color"]};'
-        f'text-shadow:{style["shadow"]};">{inner}</div>'
+        f'<div class="abs" data-role="subtitle" data-badge="0" style="{_box(box)}display:flex;align-items:center;'
+        f'justify-content:center;text-align:center;font-size:{size}px;font-weight:{weight};color:{color};'
+        f'text-shadow:{shadow};">{inner}</div>'
+    )
+
+
+def headline_html(scene, spec):
+    if not spec.get("editorial") or not spec.get("headline"):
+        return ""
+    painted = dual_headline(
+        scene.get("headline") or scene.get("title") or scene.get("chapter") or "",
+        scene.get("headline2") or "",
+        scene.get("accent_words") or ([scene.get("keyword")] if scene.get("keyword") else []),
+    )
+    def line(part):
+        return f'{_esc(part["before"])}<span class="accent">{_esc(part["keyword"])}</span>{_esc(part["after"])}'
+    box = spec["headline"]
+    size = int(spec.get("headline_size") or 57)
+    return (
+        f'<div class="abs" data-role="headline" style="{_box(box)}font-size:{size}px;font-weight:800;'
+        f'line-height:1.15;overflow:hidden;">{line(painted["line1"])}'
+        f'<div>{line(painted["line2"])}</div></div>'
     )
 
 
@@ -80,21 +111,21 @@ def evidence_html(kind, spec, payload):
                 f'<div class="muted">Callout</div><h3>{note}</h3><p>右侧注释轨保持细字可读。</p></div>'
             )
         return (
-            f'<div class="abs" data-role="evidence" style="{_box(stage)}">'
+            f'<div class="abs" data-role="evidence" style="{_box(stage)}overflow:hidden;">'
             f'<div style="position:absolute;left:0;top:0;width:{main_w}px;height:{stage["h"]}px;'
             f'background:#1f2933;border-radius:18px;color:#f8fafc;padding:24px;">{title}'
             f'<div style="margin-top:24px;height:70%;background:#111827;border-radius:12px;"></div></div>{rail}</div>'
         )
     if kind == "window-card":
         return (
-            f'<div class="abs" data-role="evidence" style="{_box(stage)}display:flex;align-items:center;justify-content:center;">'
+            f'<div class="abs" data-role="evidence" style="{_box(stage)}display:flex;align-items:center;justify-content:center;overflow:hidden;">'
             f'<div class="card" style="width:86%;height:78%;position:relative;">'
             f'<div class="pill" style="position:absolute;top:16px;right:16px;background:{ACCENT};color:white;border:0;">Live Screen</div>'
             f'<h3>{title}</h3><div style="height:58%;background:#f3efe7;border-radius:12px;margin:12px 0;"></div>'
             f'<ul><li>打开面板</li><li>核对输出</li><li>保存结果</li></ul></div></div>'
         )
     return (
-        f'<div class="abs" data-role="evidence" style="{_box(stage)}display:flex;gap:20px;">'
+        f'<div class="abs" data-role="evidence" style="{_box(stage)}display:flex;gap:20px;overflow:hidden;">'
         f'<div class="card" style="flex:1.3;position:relative;">'
         f'<div class="muted">https://example.test/news</div><h3>{title}</h3>'
         f'<p>正文细字在移动端仍需可读。<span style="background:#fde68a;padding:0 4px;">{note}</span></p>'
@@ -121,8 +152,17 @@ def component_html(kind, spec, payload):
         "subagent-bars": _bars(payload),
         "resource-gauge": _gauge(payload),
         "outro": _outro(payload, spec),
+        "split-compare": _split_compare(payload),
+        "icon-grid-2x2": _icon_grid(payload),
+        "dark-studio-timeline": _studio_timeline(payload),
+        "scale-bar-chart": _scale_bars(payload),
+        "full-bleed-alert": _full_bleed_alert(payload),
+        "kinetic-poster": _kinetic_poster(payload),
+        "financial-area-chart": _finance_chart(payload),
+        "vertical-timeline-ladder": _timeline_ladder(payload),
+        "real-web-frame": _real_web_frame(payload),
     }.get(kind, f'<div class="card" style="height:100%;"><h2>{title}</h2><p>{_esc(payload.get("body") or "")}</p></div>')
-    return f'<div class="abs" data-role="component" data-kind="{_esc(kind)}" style="{_box(stage)}">{body}</div>'
+    return f'<div class="abs" data-role="component" data-kind="{_esc(kind)}" style="{_box(stage)}overflow:hidden;">{body}</div>'
 
 
 def _vector_map(payload):
@@ -130,10 +170,10 @@ def _vector_map(payload):
     dots = "".join(
         f'<div style="position:absolute;left:{p["x"]}%;top:{p["y"]}%;transform:translate(-50%,-50%);">'
         f'<div style="width:16px;height:16px;border-radius:50%;background:{ACCENT};"></div>'
-        f'<div class="pill" style="margin-top:6px;font-size:16px;">{_esc(p["label"])}</div></div>'
+        f'<div class="pill" style="margin-top:6px;">{_esc(p["label"])}</div></div>'
         for p in pins
     )
-    return f'<div class="card" style="height:100%;position:relative;"><h3>{_esc(payload.get("title") or "Vector Map")}</h3><div style="position:relative;height:78%;background:#f4efe6;border-radius:16px;">{dots}</div></div>'
+    return f'<div class="card" data-role="stage-visual" style="height:100%;position:relative;"><h3>{_esc(payload.get("title") or "Vector Map")}</h3><div style="position:relative;height:78%;background:#e7d3b0;border-radius:16px;">{dots}</div></div>'
 
 
 def _entity_grid(payload):
@@ -202,7 +242,7 @@ def _compare(payload):
     left = _esc(payload.get("left") or "Plan A")
     right = _esc(payload.get("right") or "Plan B")
     return (
-        f'<div style="height:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;">'
+        f'<div class="card" data-role="stage-visual" style="height:100%;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;">'
         f'<div class="card" style="height:70%;"><h3>{left}</h3></div><div class="pill">VS</div>'
         f'<div class="card" style="height:70%;position:relative;opacity:.7;"><h3>{right}</h3>'
         f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;color:{ACCENT};">×</div></div></div>'
@@ -224,7 +264,7 @@ def _topology(payload):
 
 def _sandbox(payload):
     return (
-        f'<div class="card" style="height:100%;"><h3>Simulation Sandbox</h3>'
+        f'<div class="card" data-role="stage-visual" style="height:100%;"><h3>Simulation Sandbox</h3>'
         f'<div style="display:flex;gap:12px;margin-top:24px;">'
         f'<div class="pill">Path A</div><div class="pill" style="opacity:.4;text-decoration:line-through;">Path B</div>'
         f'<div class="pill" style="background:{ACCENT};color:white;border:0;">Locked C</div></div></div>'
@@ -233,9 +273,9 @@ def _sandbox(payload):
 
 def _chat(payload):
     return (
-        f'<div style="height:100%;display:flex;flex-direction:column;gap:12px;">'
-        f'<div class="card" style="align-self:flex-start;max-width:70%;">用户：这一步为什么失败？</div>'
-        f'<div class="card" style="align-self:flex-end;max-width:70%;background:#fff7ed;">助手：先核对输入，再重试。<span class="pill" style="margin-left:8px;">420ms</span></div></div>'
+        f'<div class="card" data-role="stage-visual" style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px;">'
+        f'<div class="card" style="align-self:flex-start;max-width:78%;">用户：这一步为什么失败？</div>'
+        f'<div class="card" style="align-self:flex-end;max-width:78%;background:#fff7ed;">助手：先核对输入，再重试。<span class="pill" style="margin-left:8px;">420ms</span></div></div>'
     )
 
 
@@ -280,13 +320,116 @@ def _outro(payload, spec):
     )
 
 
+def _split_compare(payload):
+    left = _esc(payload.get("left") or "Keep the source")
+    right = _esc(payload.get("right") or "Skip the guess")
+    return (
+        f'<div data-role="stage-visual" style="height:100%;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:20px;overflow:hidden;">'
+        f'<div class="card" style="border-radius:0;background:#fff;"><div class="muted">Left</div><h2>{left}</h2></div>'
+        f'<div class="card" style="border-radius:0;background:#1C1917;color:#FAF8F4;"><div class="muted" style="color:#d6d3d1;">Right</div><h2>{right}</h2></div></div>'
+    )
+
+
+def _icon_grid(payload):
+    items = payload.get("items") or [("Search", 1), ("Rank", 1), ("Cite", 0), ("Answer", 0)]
+    cells = []
+    for name, done in items[:4]:
+        ring = ACCENT if done else "#e6e0d6"
+        cells.append(
+            f'<div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">'
+            f'<div style="width:84px;height:84px;border-radius:50%;border:8px solid {ring};"></div><b>{_esc(name)}</b></div>'
+        )
+    return f'<div data-role="stage-visual" style="height:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px;">{"".join(cells)}</div>'
+
+
+def _studio_timeline(payload):
+    return (
+        f'<div data-role="stage-visual" style="height:100%;background:#111827;color:#F8FAFC;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;">'
+        f'<div style="flex:1;background:#0b1220;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;">NLE Monitor</div>'
+        f'<svg viewBox="0 0 600 80" width="100%" height="80"><polyline fill="none" stroke="{ACCENT}" stroke-width="3" points="0,40 30,20 60,55 90,30 120,48 180,40 240,18 300,60 360,36 420,44 480,22 540,50 600,40"/></svg>'
+        f'<div style="display:flex;flex-direction:column;gap:8px;"><div style="height:18px;background:#334155;border-radius:6px;"></div>'
+        f'<div style="height:18px;width:72%;background:{ACCENT};border-radius:6px;"></div></div></div>'
+    )
+
+
+def _scale_bars(payload):
+    rows = payload.get("rows") or [("Baseline", 42), ("Demo Studio", 78), ("TechBrief", 63)]
+    bits = []
+    for name, value in rows:
+        bits.append(
+            f'<div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;font-size:32px;"><b>{_esc(name)}</b><span>{int(value)}</span></div>'
+            f'<div style="height:22px;background:#efeae2;border-radius:8px;"><div style="width:{int(value)}%;height:100%;background:{ACCENT};border-radius:8px;"></div></div></div>'
+        )
+    ticks = "".join(f'<span>{n}</span>' for n in (0, 25, 50, 75, 100))
+    return f'<div class="card" data-role="stage-visual" style="height:100%;"><h3>Scale comparison</h3>{"".join(bits)}<div class="muted" style="display:flex;justify-content:space-between;">{ticks}</div></div>'
+
+
+def _full_bleed_alert(payload):
+    title = _esc(payload.get("title") or "Stop and verify")
+    return (
+        f'<div data-role="stage-visual" data-alert="1" style="height:100%;background:#7f1d1d;color:#FAF8F4;border-radius:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;">'
+        f'<div><div class="pill" style="background:#fecaca;color:#7f1d1d;border:0;">Alert</div><h2 style="font-size:64px;margin-top:20px;">{title}</h2></div></div>'
+    )
+
+
+def _kinetic_poster(payload):
+    title = _esc(payload.get("title") or "READ THE GATE")
+    return (
+        f'<div class="card" data-role="stage-visual" style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center;">'
+        f'<div style="font-size:96px;font-weight:800;line-height:0.95;">{title}</div></div>'
+    )
+
+
+def _finance_chart(payload):
+    ticker = _esc(payload.get("ticker") or "128.4")
+    return (
+        f'<div class="card" data-role="stage-visual" style="height:100%;">'
+        f'<div class="muted">TechBrief Index</div><div style="font-size:72px;font-weight:800;">{ticker}</div>'
+        f'<svg viewBox="0 0 640 280" width="100%" height="62%"><path d="M0 220 L80 200 L160 210 L240 160 L320 170 L400 110 L480 120 L560 70 L640 50 L640 280 L0 280 Z" fill="rgba(217,78,42,.18)"/>'
+        f'<polyline fill="none" stroke="{ACCENT}" stroke-width="5" points="0,220 80,200 160,210 240,160 320,170 400,110 480,120 560,70 640,50"/></svg></div>'
+    )
+
+
+def _timeline_ladder(payload):
+    steps = payload.get("steps") or ["Ask", "Retrieve", "Check", "Answer"]
+    rows = []
+    for i, step in enumerate(steps[:4], 1):
+        color = ACCENT if i <= int(payload.get("active") or 2) else "#e6e0d6"
+        rows.append(
+            f'<div style="display:flex;gap:16px;align-items:center;min-height:90px;">'
+            f'<div style="width:18px;height:18px;border-radius:50%;background:{color};"></div>'
+            f'<div class="card" style="flex:1;"><b>0{i}</b> {_esc(step)}</div></div>'
+        )
+    return f'<div class="card" data-role="stage-visual" style="height:100%;display:flex;gap:18px;"><div style="width:6px;background:#e6e0d6;border-radius:99px;margin:20px 0;"></div><div style="flex:1;">{"".join(rows)}</div></div>'
+
+
+def _real_web_frame(payload):
+    src = payload.get("src") or ""
+    img = f'<img src="{_esc(src)}" alt="Captured page" style="width:100%;height:100%;object-fit:cover;object-position:top;"/>' if src else '<div style="height:100%;background:#e5e7eb;"></div>'
+    blur = ""
+    for box in payload.get("blur") or []:
+        blur += f'<div style="position:absolute;left:{box["x"]}%;top:{box["y"]}%;width:{box["w"]}%;height:{box["h"]}%;backdrop-filter:blur(12px);background:rgba(255,255,255,.35);"></div>'
+    return (
+        f'<div class="card" data-role="stage-visual" style="height:100%;padding:0;overflow:hidden;">'
+        f'<div style="height:44px;background:#f3f4f6;display:flex;align-items:center;gap:8px;padding:0 14px;">'
+        f'<span style="width:12px;height:12px;border-radius:50%;background:#f87171;"></span>'
+        f'<span style="width:12px;height:12px;border-radius:50%;background:#fbbf24;"></span>'
+        f'<span style="width:12px;height:12px;border-radius:50%;background:#34d399;"></span>'
+        f'<span class="muted" style="margin-left:8px;">https://example.test/docs</span></div>'
+        f'<div style="position:relative;height:calc(100% - 44px);">{img}{blur}'
+        f'<div style="position:absolute;left:12%;top:28%;width:46%;height:22%;border:4px solid {ACCENT};box-shadow:0 0 0 999px rgba(28,25,23,.28);"></div></div></div>'
+    )
+
+
 def scene_html(config, scene, index):
-    spec = config["layout"]
+    spec = dict(config["layout"])
     brand = config["brand"]
     scene = dict(scene, index=index)
     kind = scene.get("component") or "card"
     payload = dict(scene.get("props") or {})
     payload.setdefault("title", scene.get("title") or scene.get("chapter"))
+    if kind in ("full-bleed-alert",):
+        spec["alert"] = True
     if kind.startswith("evidence:"):
         stage = evidence_html(kind.split(":", 1)[1], spec, payload)
     elif kind == "outro":
@@ -296,8 +439,9 @@ def scene_html(config, scene, index):
         stage = component_html(kind, spec, payload)
     caption = scene.get("caption") or scene.get("title") or ""
     keyword = scene.get("keyword") or ""
+    canvas_bg = "background:#7f1d1d;" if spec.get("alert") else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{paper_css(spec)}</style></head>
-<body><div class="canvas">{header_html(scene, brand, spec)}{stage}{subtitle_html(caption, keyword, spec)}</div></body></html>"""
+<body><div class="canvas" style="{canvas_bg}">{header_html(scene, brand, spec)}{headline_html(scene, spec)}{stage}{subtitle_html(caption, keyword, spec)}</div></body></html>"""
 
 
 def write_scene(config, scene, index, dest):

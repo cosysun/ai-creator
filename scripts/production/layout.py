@@ -26,19 +26,29 @@ PRESETS = {
         "bottom_clearance": 140,
         "avatar": {"x": 1768, "y": 28, "w": 72, "h": 72},
         "chapter": {"x": 80, "y": 28, "w": 520, "h": 48},
+        "subtitle_size": 36,
+        "badge_min": 24,
+        "body_min": 28,
+        "editorial": False,
     },
     "3:4": {
         "width": 1080,
         "height": 1440,
         "columns": 6,
         "gutter": 20,
-        "margin_x": 48,
-        "header": {"x": 48, "y": 36, "w": 984, "h": 56},
-        "stage": {"x": 48, "y": 160, "w": 984, "h": 920},
-        "subtitle": {"x": 72, "y": 1120, "w": 936, "h": 80},
-        "bottom_clearance": 240,
-        "avatar": {"x": 960, "y": 36, "w": 72, "h": 72},
-        "chapter": {"x": 48, "y": 36, "w": 420, "h": 48},
+        "margin_x": 60,
+        "header": {"x": 48, "y": 48, "w": 984, "h": 56},
+        "headline": {"x": 60, "y": 120, "w": 960, "h": 220},
+        "stage": {"x": 60, "y": 360, "w": 960, "h": 760},
+        "subtitle": {"x": 60, "y": 1205, "w": 960, "h": 72},
+        "subtitle_size": 44,
+        "headline_size": 57,
+        "badge_min": 24,
+        "body_min": 32,
+        "bottom_clearance": 140,
+        "avatar": {"x": 960, "y": 48, "w": 56, "h": 56},
+        "chapter": {"x": 48, "y": 48, "w": 420, "h": 48},
+        "editorial": True,
     },
     "9:16": {
         "width": 1080,
@@ -52,6 +62,10 @@ PRESETS = {
         "bottom_clearance": 410,
         "avatar": {"x": 960, "y": 48, "w": 72, "h": 72},
         "chapter": {"x": 48, "y": 48, "w": 460, "h": 52},
+        "subtitle_size": 36,
+        "badge_min": 24,
+        "body_min": 32,
+        "editorial": False,
     },
 }
 
@@ -103,6 +117,25 @@ def strip_caption(text):
     while value and value[-1] in "，。,.、；;：:":
         value = value[:-1].rstrip()
     return value
+
+
+def dual_headline(line1, line2="", accent_words=None):
+    accent_words = [w for w in (accent_words or []) if w]
+    def paint(text):
+        raw = text or ""
+        for word in accent_words:
+            if word in raw:
+                before, _, after = raw.partition(word)
+                return before, word, after
+        return raw, "", ""
+    a1, k1, b1 = paint(line1)
+    a2, k2, b2 = paint(line2)
+    return {
+        "line1": {"before": a1, "keyword": k1, "after": b1, "text": line1 or ""},
+        "line2": {"before": a2, "keyword": k2, "after": b2, "text": line2 or ""},
+        "size": 57,
+        "weight": 800,
+    }
 
 
 def highlight_caption(text, keyword=None):

@@ -9,9 +9,9 @@
     "speech_rate": 0
   },
   "brand": {
-    "name": "BrandName",
+    "name": "Demo Studio",
     "tagline": "机制先于结论",
-    "show_host": false,
+    "show_host": true,
     "show_mascot": true,
     "takeaway": "倒计时结束不等于系统已经做完判断。",
     "choices": [
@@ -26,13 +26,13 @@
     }
   },
   "scenes": [
-    {"id": "hook", "chapter": "Hook", "component": "countdown", "caption": "数字走到零之前发生了什么", "keyword": "零", "index": 1, "props": {"value": "03"}},
-    {"id": "news", "chapter": "Signal", "component": "breaking-ekg", "caption": "突发通知不等于已经生效", "keyword": "生效", "index": 2},
-    {"id": "toggle", "chapter": "Signal", "component": "toggle-group", "caption": "开关从绿翻到红才是状态", "keyword": "状态", "index": 3},
-    {"id": "gate", "chapter": "Gate", "component": "lab-gate", "caption": "训练结束还要过发布闸门", "keyword": "闸门", "index": 4},
-    {"id": "web", "chapter": "Source", "component": "evidence:browser-news", "caption": "原页细字抽到侧栏再读", "keyword": "侧栏", "index": 5, "props": {"title": "Release note", "note": "Gate required"}},
-    {"id": "topo", "chapter": "Source", "component": "node-topology", "caption": "虚线表示尚未接通的依赖", "keyword": "依赖", "index": 6},
-    {"id": "gauge", "chapter": "Cost", "component": "resource-gauge", "caption": "资源见顶时先停扩展", "keyword": "资源", "index": 7, "props": {"value": 86}},
-    {"id": "end", "chapter": "Close", "component": "outro", "caption": "评论区留下你的选择", "keyword": "选择", "index": 8}
+    {"id": "hook", "chapter": "Hook", "beat": "hook", "component": "kinetic-poster", "headline": "倒计时走到零", "headline2": "并不等于已经判断", "accent_words": ["并不等于"], "caption": "数字走到零之前发生了什么", "keyword": "零", "index": 1, "enter_delay_s": 0.08, "props": {"title": "不是结束"}},
+    {"id": "compare", "chapter": "Compare", "component": "split-compare", "headline": "左边是信号", "headline2": "右边才是门槛", "accent_words": ["门槛"], "caption": "先分清通知和生效", "keyword": "生效", "index": 2, "props": {"left": "Alert arrived", "right": "Gate still shut"}},
+    {"id": "grid", "chapter": "Grid", "component": "icon-grid-2x2", "headline": "四步能力", "headline2": "不要一次铺满", "accent_words": ["四步"], "caption": "完成环只点亮已核对项", "keyword": "核对", "index": 3},
+    {"id": "studio", "chapter": "Studio", "component": "dark-studio-timeline", "headline": "时间线要看见", "headline2": "波形跟着口播走", "accent_words": ["波形"], "caption": "监视器里核对真实轨道", "keyword": "轨道", "index": 4},
+    {"id": "scale", "chapter": "Scale", "component": "scale-bar-chart", "headline": "对比要有刻度", "headline2": "不要只给形容词", "accent_words": ["刻度"], "caption": "柱长对应可读数字", "keyword": "数字", "index": 5},
+    {"id": "alert", "chapter": "Alert", "beat": "punchline", "component": "full-bleed-alert", "headline": "闸门没开", "headline2": "就不要宣布完成", "accent_words": ["不要"], "caption": "失败态必须全幅看见", "keyword": "失败", "index": 6, "props": {"title": "GATE CLOSED"}},
+    {"id": "ladder", "chapter": "Playbook", "component": "vertical-timeline-ladder", "headline": "四档步骤", "headline2": "顺着脊柱往下走", "accent_words": ["脊柱"], "caption": "每亮一档再讲下一步", "keyword": "步骤", "index": 7},
+    {"id": "end", "chapter": "Close", "beat": "outro", "component": "outro", "headline": "留下你的判断", "headline2": "评论区选 A B C", "accent_words": ["判断"], "caption": "评论区留下你的选择", "keyword": "选择", "index": 8}
   ]
 }

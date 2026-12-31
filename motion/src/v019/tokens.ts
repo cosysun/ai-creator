@@ -11,7 +11,7 @@ export type Expression = 'smile' | 'curious' | 'surprised' | 'calm' | 'presentin
 
 export const PRESETS: Record<Aspect, {width:number;height:number;stage:{x:number;y:number;w:number;h:number};subtitle:{x:number;y:number;w:number;h:number};bottom:number}> = {
   '16:9': {width:1920,height:1080,stage:{x:80,y:100,w:1760,h:720},subtitle:{x:200,y:860,w:1520,h:80},bottom:140},
-  '3:4': {width:1080,height:1440,stage:{x:48,y:160,w:984,h:920},subtitle:{x:72,y:1120,w:936,h:80},bottom:240},
+  '3:4': {width:1080,height:1440,stage:{x:60,y:360,w:960,h:760},subtitle:{x:60,y:1205,w:960,h:72},bottom:140},
   '9:16': {width:1080,height:1920,stage:{x:48,y:220,w:984,h:1160},subtitle:{x:64,y:1430,w:952,h:80},bottom:410},
 };
 

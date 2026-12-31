@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .capture import capture
 from .config import load
 from .cover import load_cover, write_cover
 from .qa import run as run_qa
@@ -43,6 +44,10 @@ def main(argv=None):
     smoke = sub.add_parser("smoke", help="无付费密钥的样例冒烟")
     smoke.add_argument("--output", default="/tmp/ai-creator-v019-smoke")
 
+    cap = sub.add_parser("capture", help="截取公开网页或本地样例页")
+    cap.add_argument("target")
+    cap.add_argument("output")
+
     args = parser.parse_args(argv)
     if args.cmd == "layout":
         cfg = load(args.config)
@@ -73,7 +78,13 @@ def main(argv=None):
         report = run_qa(args.config, args.output, cover_path=args.cover)
         print(json.dumps({"ok": report["ok"], "issues": report["issues"]}, ensure_ascii=False))
         return 0 if report["ok"] else 1
+    if args.cmd == "capture":
+        print(json.dumps(capture(args.target, args.output), ensure_ascii=False))
+        return 0
     if args.cmd == "smoke":
+        root = Path(__file__).resolve().parents[2]
+        capture(root / "examples" / "v019" / "fixtures" / "demo-page.html", Path(args.output) / "web-capture.png")
+
         root = Path(__file__).resolve().parents[2]
         out = Path(args.output)
         reports = []

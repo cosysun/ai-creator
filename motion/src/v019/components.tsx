@@ -99,4 +99,49 @@ export function ChoiceOutro(){
   return <div style={{height:'100%',display:'flex',flexDirection:'column',gap:16}}><div style={card}><div>One-sentence takeaway</div><h2>先看机制，再下结论。</h2></div><div style={{display:'flex',gap:12,flex:1}}>{['A','B','C'].map(id=><div key={id} style={{...card,flex:1,textAlign:'center'}}>{id}</div>)}</div><Plan1Subtitle text="Comment A / B / C"/></div>;
 }
 
+export function SplitCompareCard({left='Keep source', right='Skip guess'}:{left?:string;right?:string}){
+  return <div style={{height:'100%',display:'grid',gridTemplateColumns:'1fr 1fr'}}><div style={{...card,borderRadius:0}}>{left}</div><div style={{...card,borderRadius:0,background:INK,color:PAPER}}>{right}</div></div>;
+}
+
+export function IconGrid2x2(){
+  return <div style={{height:'100%',display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>{['Search','Rank','Cite','Answer'].map((name,i)=><div key={name} style={{...card,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}><div style={{width:84,height:84,borderRadius:42,border:`8px solid ${i<2?ACCENT:'#E6E0D6'}`}}/><b>{name}</b></div>)}</div>;
+}
+
+export function DarkStudioTimeline(){
+  return <div style={{height:'100%',background:'#111827',color:'#F8FAFC',borderRadius:20,padding:20}}><div style={{height:'58%',background:'#0b1220',borderRadius:12,display:'flex',alignItems:'center',justifyContent:'center'}}>NLE Monitor</div><div style={{marginTop:16,height:18,background:ACCENT,borderRadius:6,width:'72%'}}/></div>;
+}
+
+export function ScaleBarChart(){
+  return <div style={{...card,height:'100%'}}>{[['Baseline',42],['Demo Studio',78],['TechBrief',63]].map(([n,v])=><div key={String(n)} style={{marginBottom:18}}><div style={{display:'flex',justifyContent:'space-between'}}><b>{n}</b><span>{v}</span></div><div style={{height:22,background:'#efeae2'}}><div style={{width:`${v}%`,height:'100%',background:ACCENT}}/></div></div>)}</div>;
+}
+
+export function FullBleedAlertScene({title='GATE CLOSED'}:{title?:string}){
+  return <div style={{height:'100%',background:'#7f1d1d',color:PAPER,display:'flex',alignItems:'center',justifyContent:'center',fontSize:64,fontWeight:800}}>{title}</div>;
+}
+
+export function BorderlessKineticPoster({title='READ THE GATE'}:{title?:string}){
+  return <div style={{height:'100%',display:'flex',alignItems:'center',justifyContent:'center',fontSize:84,fontWeight:800,textAlign:'center'}}>{title}</div>;
+}
+
+export function FinancialAreaChart({ticker='128.4'}:{ticker?:string}){
+  return <div style={{...card,height:'100%'}}><div style={{fontSize:72,fontWeight:800}}>{ticker}</div><svg viewBox="0 0 640 280" width="100%" height="62%"><path d="M0 220 L80 200 L160 210 L240 160 L320 170 L400 110 L480 120 L560 70 L640 50 L640 280 L0 280 Z" fill="rgba(217,78,42,.18)"/><polyline fill="none" stroke={ACCENT} strokeWidth="5" points="0,220 80,200 160,210 240,160 320,170 400,110 480,120 560,70 640,50"/></svg></div>;
+}
+
+export function VerticalTimelineLadder(){
+  return <div style={{height:'100%'}}>{['Ask','Retrieve','Check','Answer'].map((step,i)=><div key={step} style={{display:'flex',gap:16,alignItems:'center',minHeight:90}}><div style={{width:18,height:18,borderRadius:9,background:i<2?ACCENT:'#E6E0D6'}}/><div style={{...card,flex:1}}>{step}</div></div>)}</div>;
+}
+
+export function RealWebFrame({src}:{src?:string}){
+  return <div style={{...card,height:'100%',padding:0,overflow:'hidden'}}><div style={{height:44,background:'#f3f4f6',display:'flex',alignItems:'center',padding:'0 14px',gap:8}}><span style={{width:12,height:12,borderRadius:6,background:'#f87171'}}/><span style={{width:12,height:12,borderRadius:6,background:'#fbbf24'}}/><span style={{width:12,height:12,borderRadius:6,background:'#34d399'}}/><span>https://example.test/docs</span></div><div style={{position:'relative',height:'calc(100% - 44px)'}}>{src?<img src={src} alt="Captured page" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>:<div style={{height:'100%',background:'#e5e7eb'}}/>}<div style={{position:'absolute',left:'12%',top:'28%',width:'46%',height:'22%',border:`4px solid ${ACCENT}`,boxShadow:'0 0 0 999px rgba(28,25,23,.28)'}}/></div></div>;
+}
+
+export function DualHeadline({line1, line2, keyword}:{line1:string;line2?:string;keyword?:string}){
+  const paint=(text:string)=> {
+    if(!keyword || !text.includes(keyword)) return text;
+    const [a,b]=text.split(keyword);
+    return <>{a}<span style={{color:ACCENT}}>{keyword}</span>{b}</>;
+  };
+  return <div style={{fontSize:57,fontWeight:800,lineHeight:1.15}}><div>{paint(line1)}</div>{line2?<div>{paint(line2)}</div>:null}</div>;
+}
+
 export {Plan1Subtitle};

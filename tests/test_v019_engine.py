@@ -11,7 +11,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from production import audio, brandkit, config, cover, doubao, layout, qa, sfx, sfx_events, timestamps, tts
+from production import audio, brandkit, capture, config, cover, diversity, doubao, layout, motion, qa, sfx, sfx_events, timestamps, tts
 
 
 class LayoutTests(unittest.TestCase):
@@ -28,6 +28,12 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(wide["columns"], 12)
         squareish = layout.resolve({"format": "concept"})
         self.assertEqual(squareish["aspect"], "9:16")
+        editorial = layout.canvas("3:4")
+        self.assertEqual(editorial["stage"], {"x": 60, "y": 360, "w": 960, "h": 760})
+        self.assertEqual(editorial["subtitle"]["y"], 1205)
+        self.assertEqual(editorial["headline_size"], 57)
+        painted = layout.dual_headline("倒计时走到零", "并不等于已经判断", ["并不等于"])
+        self.assertEqual(painted["line2"]["keyword"], "并不等于")
 
     def test_plan1_caption(self):
         parts = layout.highlight_caption("先看检索结果。", "检索")
@@ -44,8 +50,9 @@ class ConfigTests(unittest.TestCase):
         for name in ("episode-16x9.json", "episode-3x4.json", "episode-9x16.json"):
             data = config.load(ROOT / "examples" / "v019" / name)
             self.assertIn(data["aspect"], layout.ASPECTS)
-            self.assertEqual(data["brand"]["name"], "BrandName")
-            self.assertNotIn("/workspace/", json.dumps(data))
+            self.assertIn(data["brand"]["name"], {"Demo Studio", "TechBrief", "BrandName"})
+            blob = json.dumps(data)
+            self.assertNotRegex(blob, r"(^|[\"'\\s])/(?:workspace|Users|home)/")
 
 
 class TimestampTests(unittest.TestCase):
@@ -125,13 +132,38 @@ class BrandCoverQaTests(unittest.TestCase):
         concept = brandkit.outro_for("concept", {})
         self.assertEqual(concept["kind"], "choice")
         html = cover.cover_html(cover.load_cover(ROOT / "examples" / "v019" / "cover-3x4.json"))
-        self.assertIn("BrandName", html)
+        self.assertIn("Demo Studio", html)
         self.assertIn("#FAF8F4", html)
-        self.assertNotIn("/Users/", html)
+        self.assertNotRegex(html, r"/(?:Users|home|workspace)/")
 
     def test_subtitle_qa_on_samples(self):
         data = config.load(ROOT / "examples" / "v019" / "episode-9x16.json")
         self.assertEqual(qa.check_subtitles(data), [])
+        editorial = config.load(ROOT / "examples" / "v019" / "episode-3x4.json")
+        self.assertEqual(diversity.check_diversity(editorial["scenes"]), [])
+        self.assertFalse(diversity.character_allowed(editorial["scenes"][1], "3:4"))
+        self.assertTrue(diversity.character_allowed(editorial["scenes"][0], "3:4"))
+
+
+class MotionCaptureTests(unittest.TestCase):
+    def test_spring_pan_and_reflow(self):
+        self.assertEqual(motion.spring(0, 0), 0)
+        self.assertGreater(motion.spring(0.35, 0), 0.4)
+        pan = motion.spatial_pan(1.0, [{"t": 0, "x": 0}, {"t": 2, "x": 400}], 400)
+        self.assertGreater(pan, 0)
+        self.assertLess(pan, 400)
+        self.assertAlmostEqual(motion.center_first_reflow(0, 100, 20), 100)
+        self.assertLess(abs(motion.center_first_reflow(1, 100, 20) - 20), 1)
+        self.assertNotEqual(motion.impact_shake(0.2, 0.1), 0)
+
+    def test_offline_fixture_capture(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        dest = Path(tmp.name) / "page.png"
+        result = capture.capture(ROOT / "examples" / "v019" / "fixtures" / "demo-page.html", dest, 800, 600)
+        self.assertTrue(result["ok"])
+        self.assertTrue(dest.is_file())
+        self.assertGreater(dest.stat().st_size, 1000)
 
 
 if __name__ == "__main__":

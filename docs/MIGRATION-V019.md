@@ -15,7 +15,9 @@ v0.19 是加法升级。旧命令、旧工程和 Cinetic 审片门禁保持可�
 1. 复制 `examples/v019/` 中对应画幅的 JSON，改成通用示例内容后再换成你的私有稿。
 2. 用 `python3 scripts/engine.py layout` 确认舞台和字幕锚点。
 3. 先 `--mock` 跑通词级时间轴，再在明确授权后选择 `doubao` 或继续 MiniMax。
-4. 用 `engine.py qa` 看 `overview.png`、响度和字幕安全区。
+4. 用 `engine.py qa` 看 `overview.png`、响度、字幕安全区、1 秒空白帧和手机字号。
+6. 3:4 改用编辑台坐标：顶栏、双色标题、`y=360–1120` 舞台、`y=1205` 字幕。相邻场景换 archetype，深色进度条全片不超过 2 次。
+7. 网页证据先 `engine.py capture` 或 `scripts/capture-webpage.mjs`，再放进 `RealWebFrame`。
 5. 需要 React 组件时阅读 `motion/src/v019/`，不要改 vendored Cinetic 快照。
 
 ## 配置字段

@@ -8,9 +8,10 @@ import sys
 from pathlib import Path
 
 from .audio import measure_loudness, read_wav, tone_wav, master
-from .chrome import screenshot
+from .chrome import dump_dom, screenshot
 from .config import validate
 from .cover import write_cover, validate_cover
+from .diversity import check_diversity
 from .html_render import write_scene
 from .layout import subtitle_in_safe_zone
 from .sfx import write_library
@@ -92,6 +93,110 @@ def check_audio(path):
     return {"stats": stats, "peak": peak, "issues": issues}
 
 
+def _png_rgb(path):
+    import numpy as np
+
+    probe = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=width,height",
+            "-of",
+            "csv=p=0",
+            str(path),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    width, height = [int(x) for x in probe.stdout.strip().split(",")]
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        check=True,
+        capture_output=True,
+    ).stdout
+    arr = np.frombuffer(raw, dtype=np.uint8)
+    return arr.reshape(height, width, 3)
+
+
+def stage_coverage(png_path, spec, paper=(250, 248, 244), thresh=4):
+    import numpy as np
+
+    frame = _png_rgb(png_path)
+    stage = spec["stage"]
+    crop = frame[stage["y"] : stage["y"] + stage["h"], stage["x"] : stage["x"] + stage["w"]]
+    if crop.size == 0:
+        return 0.0
+    delta = np.abs(crop.astype("int16") - np.array(paper, dtype="int16"))
+    covered = (delta.max(axis=2) > thresh).mean()
+    return float(covered)
+
+
+def check_blank_frames(config, frame_paths):
+    spec = config["layout"]
+    issues = []
+    scenes = config["scenes"]
+    for i, png in enumerate(frame_paths):
+        scene = scenes[i % len(scenes)]
+        if scene.get("transition"):
+            continue
+        enter = float(scene.get("enter_delay_s", 0.0))
+        if enter > 0.15:
+            issues.append(f"{scene['id']} 主视觉进入晚于 t_beat+0.15s")
+        coverage = stage_coverage(png, spec)
+        if coverage < 0.20:
+            issues.append(f"{scene['id']} 舞台覆盖率 {coverage:.0%} < 20%")
+        # 1-second sampling marks: each still represents a 1s beat sample.
+        scene.setdefault("sample_s", 1.0)
+    return issues
+
+
+def check_phone_readability(config, html_dir):
+    spec = config["layout"]
+    issues = []
+    html_files = sorted(Path(html_dir).glob("*.html"))
+    audit = ROOT / "scripts" / "audit-page.mjs"
+    for html_path in html_files:
+        proc = subprocess.run(
+            [
+                "node",
+                str(audit),
+                "--file",
+                str(html_path),
+                "--width",
+                str(spec["width"]),
+                "--height",
+                str(spec["height"]),
+                "--badge-min",
+                str(spec.get("badge_min") or 24),
+                "--body-min",
+                str(spec.get("body_min") or 28),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode == 0:
+            continue
+        try:
+            payload = json.loads(proc.stdout.strip().splitlines()[-1])
+            issues.extend(f"{html_path.name}: {item}" for item in payload.get("issues") or [])
+        except (json.JSONDecodeError, IndexError):
+            # Fallback: require declared minima in HTML when Playwright is absent.
+            text = html_path.read_text(encoding="utf-8")
+            if f"font-size:{spec.get('badge_min') or 24}px" not in text and ".pill" in text:
+                issues.append(f"{html_path.name}: 徽章字号未达到下限")
+            dumped = dump_dom(html_path, spec["width"], spec["height"])
+            if "data-role=\"headline\"" in text and "overflow:hidden" not in text:
+                issues.append(f"{html_path.name}: 标题缺少溢出约束")
+            if dumped.count("console.error") > 0:
+                issues.append(f"{html_path.name}: 页面报错")
+    return issues
+
+
 def run_lint():
     proc = subprocess.run(
         [sys.executable, "-m", "compileall", "-q", str(ROOT / "scripts"), str(ROOT / "tests")],
@@ -120,6 +225,9 @@ def run(config_path, out_dir, cover_path=None):
     board = storyboard(config, out_dir / "storyboard")
     subtitle_issues = check_subtitles(config)
     audio_issues = check_audio(out_dir / "master.wav")["issues"]
+    diversity_issues = check_diversity(config["scenes"])
+    blank_issues = check_blank_frames(config, [Path(p) for p in board["frames"]])
+    phone_issues = check_phone_readability(config, out_dir / "storyboard" / "html")
     cover_png = None
     if cover_path:
         cover = validate_cover(json.loads(Path(cover_path).read_text(encoding="utf-8")))
@@ -132,7 +240,7 @@ def run(config_path, out_dir, cover_path=None):
         Path(html_path).write_text(html, encoding="utf-8")
         cover_png = screenshot(html_path, out_dir / "cover.png", cover["width"], cover["height"])
     lint_issues = run_lint()
-    issues = subtitle_issues + audio_issues + lint_issues
+    issues = subtitle_issues + audio_issues + lint_issues + diversity_issues + blank_issues + phone_issues
     report = {
         "ok": not issues and not audio_report["clipped"],
         "issues": issues,

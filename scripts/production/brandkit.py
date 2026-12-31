@@ -1,5 +1,6 @@
 """Persistent header, HostAvatar slot, and format-specific outros."""
 
+from .diversity import character_allowed
 from .layout import ACCENT, INK, PAPER
 
 EXPRESSIONS = {
@@ -18,11 +19,20 @@ def chapter_label(index, title):
 
 
 def header_state(scene, brand, spec):
+    allow = character_allowed(scene, spec.get("aspect") or "3:4")
+    show_host = bool(brand.get("show_host")) and allow
+    show_mascot = bool(brand.get("show_mascot", True)) and allow
+    if spec.get("aspect") != "3:4":
+        show_host = bool(brand.get("show_host"))
+        show_mascot = bool(brand.get("show_mascot", True))
+        if scene.get("character") is False:
+            show_host = False
+            show_mascot = False
     return {
         "chapter": chapter_label(scene.get("index", 1), scene.get("chapter", "")),
         "brand": brand.get("name") or "BrandName",
-        "show_host": bool(brand.get("show_host")),
-        "show_mascot": bool(brand.get("show_mascot", True)),
+        "show_host": show_host,
+        "show_mascot": show_mascot,
         "expression": (brand.get("host_avatar") or {}).get("expression", "calm"),
         "avatar_src": (brand.get("host_avatar") or {}).get("src") or "assets/v019/host-avatar.svg",
         "mascot_src": (brand.get("host_avatar") or {}).get("mascot") or "assets/v019/mascot.svg",
