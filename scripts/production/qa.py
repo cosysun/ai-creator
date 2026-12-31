@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
 
-from .audio import measure_loudness, read_wav, tone_wav, master
+from .audio import measure_loudness, tone_wav, master
 from .chrome import dump_dom, screenshot
 from .config import validate
 from .cover import write_cover, validate_cover
@@ -20,6 +21,15 @@ from .sfx import write_library
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def sample_indices(size, frames=10):
+    if not size:
+        raise ValueError("没有可抽样的镜头")
+    count = max(8, min(12, int(frames)))
+    if size < count:
+        return [i % size for i in range(count)]
+    return [round(i * (size - 1) / (count - 1)) for i in range(count)]
+
+
 def storyboard(config, out_dir, frames=10):
     spec = config["layout"]
     scenes = config["scenes"]
@@ -28,18 +38,11 @@ def storyboard(config, out_dir, frames=10):
     png_dir = out_dir / "frames"
     html_dir.mkdir(parents=True, exist_ok=True)
     png_dir.mkdir(parents=True, exist_ok=True)
-    count = max(8, min(12, int(frames)))
-    chosen = []
-    if len(scenes) >= count:
-        step = len(scenes) / count
-        chosen = [scenes[min(len(scenes) - 1, int(i * step))] for i in range(count)]
-    else:
-        chosen = list(scenes)
-        while len(chosen) < count:
-            chosen.append(scenes[len(chosen) % len(scenes)])
+    indices = sample_indices(len(scenes), frames)
+    chosen = [scenes[i] for i in indices]
     paths = []
     for i, scene in enumerate(chosen, 1):
-        html_path = write_scene(config, scene, scene.get("index") or i, html_dir / f"{i:02d}.html")
+        html_path = write_scene(config, scene, scene.get("index") or (indices[i - 1] + 1), html_dir / f"{i:02d}.html")
         png = screenshot(html_path, png_dir / f"{i:02d}.png", spec["width"], spec["height"])
         paths.append(png)
     overview = out_dir / "overview.png"
@@ -66,7 +69,8 @@ def storyboard(config, out_dir, frames=10):
         ],
         check=True,
     )
-    return {"overview": str(overview), "frames": [str(p) for p in paths], "count": len(paths)}
+    return {"overview": str(overview), "frames": [str(p) for p in paths], "count": len(paths),
+            "indices": indices, "scene_ids": [scene["id"] for scene in chosen]}
 
 
 def check_subtitles(config):
@@ -84,14 +88,15 @@ def check_subtitles(config):
 
 def check_audio(path):
     stats = measure_loudness(path)
-    samples, _ = read_wav(path)
-    peak = float(abs(samples).max()) if len(samples) else 0
     issues = []
-    if peak >= 0.999 or stats["input_tp"] > -0.1:
+    if not all(math.isfinite(x) for x in stats.values()):
+        issues.append("音轨静音、过短或响度数据无效")
+    if stats["input_tp"] > -0.1:
         issues.append("音频削波或 true-peak 过高")
-    if stats["input_i"] > -12 or stats["input_i"] < -18:
+    if not -18 <= stats["input_i"] <= -12:
         issues.append(f"响度偏离目标：{stats['input_i']} LUFS")
-    return {"stats": stats, "peak": peak, "issues": issues}
+    return {"path": str(path), "stats": {k: v if math.isfinite(v) else None for k, v in stats.items()},
+            "issues": issues, "clipped": stats["input_tp"] > -0.1}
 
 
 def _png_rgb(path):
@@ -151,12 +156,14 @@ def stage_coverage(png_path, spec, paper=None, thresh=None):
     return float(covered)
 
 
-def check_blank_frames(config, frame_paths):
+def check_blank_frames(config, frame_paths, indices=None):
     spec = config["layout"]
     issues = []
     scenes = config["scenes"]
-    for i, png in enumerate(frame_paths):
-        scene = scenes[i % len(scenes)]
+    if indices is None:
+        indices = range(len(frame_paths))
+    for index, png in zip(indices, frame_paths, strict=True):
+        scene = scenes[index]
         if scene.get("transition"):
             continue
         enter = float(scene.get("enter_delay_s", 0.0))
@@ -165,8 +172,6 @@ def check_blank_frames(config, frame_paths):
         coverage = stage_coverage(png, spec, thresh=spec.get("blank_delta"))
         if coverage < 0.20:
             issues.append(f"{scene['id']} 舞台覆盖率 {coverage:.0%} < 20%")
-        # 1-second sampling marks: each still represents a 1s beat sample.
-        scene.setdefault("sample_s", 1.0)
     return issues
 
 
@@ -230,18 +235,24 @@ def run_lint():
     return issues
 
 
-def run(config_path, out_dir, cover_path=None):
+def run(config_path, out_dir, cover_path=None, *, audio_path=None, smoke=False):
+    if bool(audio_path) == smoke:
+        raise ValueError("正式质检必须指定真实音轨 --audio，测试音仅限 smoke")
     config = validate(json.loads(Path(config_path).read_text(encoding="utf-8")))
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_library(out_dir / "sfx")
-    speech = tone_wav(out_dir / "speech.wav", seconds=2.4)
-    audio_report = master(speech, out_dir / "master.wav", events=[{"sfx": "pop", "start_ms": 400}], bgm=True)
+    if smoke:
+        write_library(out_dir / "sfx")
+        speech = tone_wav(out_dir / "speech.wav", seconds=2.4)
+        audio_path = out_dir / "master.wav"
+        master(speech, audio_path, events=[{"sfx": "pop", "start_ms": 400}], bgm=True)
+    audio_report = check_audio(audio_path)
+    audio_report["source"] = "smoke" if smoke else "input"
     board = storyboard(config, out_dir / "storyboard")
     subtitle_issues = check_subtitles(config)
-    audio_issues = check_audio(out_dir / "master.wav")["issues"]
+    audio_issues = audio_report["issues"]
     diversity_issues = check_diversity(config["scenes"])
-    blank_issues = check_blank_frames(config, [Path(p) for p in board["frames"]])
+    blank_issues = check_blank_frames(config, [Path(p) for p in board["frames"]], board["indices"])
     phone_issues = check_phone_readability(config, out_dir / "storyboard" / "html")
     cover_png = None
     if cover_path:

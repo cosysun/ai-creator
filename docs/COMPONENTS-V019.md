@@ -11,11 +11,19 @@ python3 scripts/engine.py layout examples/v019/episode-9x16.json
 python3 scripts/engine.py tts --provider doubao --text "先看机制。" --mock
 python3 scripts/engine.py sfx /tmp/v019-sfx
 python3 scripts/engine.py cover examples/v019/cover-3x4.json /tmp/cover.html
-python3 scripts/engine.py qa examples/v019/episode-9x16.json /tmp/v019-qa --cover examples/v019/cover-3x4.json
+python3 scripts/engine.py qa examples/v019/episode-9x16.json /tmp/v019-qa --audio narration.mp3 --cover examples/v019/cover-3x4.json
+python3 scripts/engine.py qa-video final.mp4 --report final-qa.json
 python3 scripts/engine.py smoke --output /tmp/ai-creator-v019-smoke
 ```
 
-`smoke` 与 `--mock` 不访问付费接口。真实 Doubao 合成必须同时具备本地 `VOLCENGINE_SPEECH_API_KEY`、明确 speaker，以及 `--allow-cloud`。MiniMax 仍走原 `studio.py` 克隆流程。
+`smoke` 与 `--mock` 不访问付费接口。真实 Doubao 合成必须同时具备本地 `VOLCENGINE_SPEECH_API_KEY`、明确 speaker，以及 `--allow-cloud`。MiniMax 可沿用原 `studio.py` 克隆流程。通过 `engine.py tts` 使用 MiniMax 时须同时明确 `--own-voice --allow-cloud`，仅限已授权的本人克隆音色。
+
+### v0.19.1 迁移
+
+- 实际合成必须指定 `--output speech.mp3`。默认同时写入 `speech.json`，可用 `--timestamps words.json` 改名。两个目标都必须是新文件。返回的 `words` 使用毫秒。若 `timing=needs_alignment`，需要本地校时才能用于分镜。mock 只产生模拟时间戳。
+- `qa` 必须传入 `--audio`，直接检查输入的首条音轨，不做混音或归一化。只有 `smoke` 可以生成测试音。样例命令中的 narration.mp3 和 final.mp4 需替换为本地实际文件。
+- `qa-video` 依赖 FFmpeg 和 ffprobe，独立运行，不依赖 Chrome。检查首条音轨的综合响度（−18 至 −12 LUFS）、真峰值（不高于 −0.1 dBTP），两轨有时长时检查差值是否超过 150 ms。每个解码帧缩至 160×90，灰度标准差不超过 2 时记录为疑似纯色画面，报告首尾帧时间（秒）。淡场也可能触发。时长差不代表口型或语义同步。报告文件必须为新文件，检查失败返回非零退出码。
+- 离线回归命令为 `python3 -m unittest discover -s tests -p 'test_v019*.py'`。截图需要本地 Chrome 或 Chromium。
 
 ## 画幅与安全区
 
@@ -83,5 +91,5 @@ Stage-03 封面是 JSON 驱动的 HTML/CSS 模板，支持 3:4 `1080×1440` 与 
 
 预渲染还包含两道门：
 
-- **1 秒空白帧**：按每 1.0 秒取样，非转场帧的中段舞台非背景覆盖率须 `>= 20%`，主视觉须在 `t_beat + 0.15s` 内进入。像素差阈值默认 `delta > 4`，可用 `qa.blank_delta` 调整；浅色极简主题会按该默认值识别纯白卡片，避免把 `#FFFFFF` 卡片误判为空白。
+- **静态故事板**：按镜头序号抽样，报告保留原始索引与镜头 ID，非转场帧的中段舞台非背景覆盖率须 `>= 20%`，主视觉须在 `t_beat + 0.15s` 内进入。像素差阈值默认 `delta > 4`，可用 `qa.blank_delta` 调整；浅色极简主题会按该默认值识别纯白卡片，避免把 `#FFFFFF` 卡片误判为空白。
 - **手机可读性**：3:4 徽章 `>= 24px`、卡片正文 `>= 32px`，16:9 正文 `>= 28px`；标题不得换行溢出，舞台不得裁切，页面控制台错误须为 0。

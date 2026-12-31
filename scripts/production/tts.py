@@ -5,7 +5,7 @@ from __future__ import annotations
 from . import doubao
 
 
-def synthesize(provider, text, *, allow_cloud=False, mock=False, **kwargs):
+def synthesize(provider, text, *, allow_cloud=False, own_voice=False, mock=False, **kwargs):
     name = (provider or "").strip().lower()
     if name not in ("doubao", "minimax"):
         raise ValueError("tts.provider 仅支持 doubao 或 minimax")
@@ -20,7 +20,7 @@ def synthesize(provider, text, *, allow_cloud=False, mock=False, **kwargs):
         )
         raw = doubao.synthesize(cfg, text, allow_cloud=allow_cloud, transport=kwargs.get("transport"))
         return doubao.calibrate(raw, samples=kwargs.get("samples"), whisper_words=kwargs.get("whisper_words"))
-    if not allow_cloud:
+    if not (allow_cloud and own_voice):
         raise ValueError("MiniMax 需要本人授权与云端合成许可 --own-voice --allow-cloud")
     import minimax_voice as minimax
 
