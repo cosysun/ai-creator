@@ -42,3 +42,5 @@ ready 只保留 scene.mp4 和 props.json。独立预览按片段长度从零播�
 `RealWebFrame` 默认保留截图模式。添加 video 属性后传入可播放的 src，默认静音。正式镜头使用 `<RealScene {...props} theme="editorial-minimal" />`，极简主题隐藏模拟地址栏。默认 contain 保留完整画面，按需用 `fit="cover"` 居中填满，注意可能切掉边缘。普通主题可选 framed 显示窗口栏。正式片段使用主合成帧率定位。
 
 对短片段先核查时间、画面与遮罩。qa-video 使用全片响度门槛，单个停顿或短促语句可能误报。请对最终混音后的完整 MP4 运行 `python3 scripts/engine.py qa-video final.mp4`。
+
+需要从全景引导到具体证据时，可在原计划中添加 [v0.21 焦点轨](FOCUS.md)。遮罩作用于原片，焦点坐标以裁剪后的可见画面为准。
