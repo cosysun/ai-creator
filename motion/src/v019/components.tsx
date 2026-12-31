@@ -1,7 +1,7 @@
 import React from 'react';
-import {AbsoluteFill,interpolate,spring,useCurrentFrame,useVideoConfig} from 'remotion';
+import {AbsoluteFill,OffthreadVideo,interpolate,spring,useCurrentFrame,useVideoConfig} from 'remotion';
 import {ACCENT,INK,PAPER,SURFACE} from './tokens';
-import {ChapterPill,HostAvatar,MascotBadge,Plan1Subtitle} from './BrandKit';
+import {BrandKit,ChapterPill,HostAvatar,MascotBadge,Plan1Subtitle} from './BrandKit';
 
 const card:React.CSSProperties={background:SURFACE,border:'1px solid #E6E0D6',borderRadius:20,boxShadow:'0 10px 30px rgba(28,25,23,.08)',padding:20};
 
@@ -131,8 +131,17 @@ export function VerticalTimelineLadder(){
   return <div style={{height:'100%'}}>{['Ask','Retrieve','Check','Answer'].map((step,i)=><div key={step} style={{display:'flex',gap:16,alignItems:'center',minHeight:90}}><div style={{width:18,height:18,borderRadius:9,background:i<2?ACCENT:'#E6E0D6'}}/><div style={{...card,flex:1}}>{step}</div></div>)}</div>;
 }
 
-export function RealWebFrame({src, hideChips=false, fullBleed=false}:{src?:string;hideChips?:boolean;fullBleed?:boolean}){
-  return <div style={{...card,height:'100%',padding:0,overflow:'hidden',background:'#fff',border:'1px solid #E5E7EB',boxShadow:'0 8px 24px rgba(15,23,42,.06)'}}>{fullBleed?null:<div style={{height:44,background:'#f8fafc',display:'flex',alignItems:'center',padding:'0 14px',gap:8,borderBottom:'1px solid #E5E7EB'}}>{hideChips?null:<><span style={{width:12,height:12,borderRadius:6,background:'#f87171'}}/><span style={{width:12,height:12,borderRadius:6,background:'#fbbf24'}}/><span style={{width:12,height:12,borderRadius:6,background:'#34d399'}}/></>}<span>https://example.test/docs</span></div>}<div style={{position:'relative',height:fullBleed?'100%':'calc(100% - 44px)'}}>{src?<img src={src} alt="Captured page" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>:<div style={{height:'100%',background:'#e5e7eb'}}/>}{fullBleed?null:<div style={{position:'absolute',left:'12%',top:'28%',width:'46%',height:'22%',border:`4px solid ${ACCENT}`,boxShadow:'0 0 0 999px rgba(28,25,23,.28)'}}/>}</div></div>;
+export function RealWebFrame({
+  src, hideChips=false, fullBleed=false, video=false, muted=true, fit='contain', theme=BrandKit.theme,
+}: {
+  src?:string; hideChips?:boolean; fullBleed?:boolean; video?:boolean; muted?:boolean;
+  fit?: 'contain' | 'cover'; theme?: typeof BrandKit.theme;
+}){
+  const minimal = theme === 'editorial-minimal';
+  const flat = fullBleed || (video && minimal);
+  return <div style={{...card,height:'100%',padding:0,overflow:'hidden',boxSizing:'border-box',background:minimal?'#F7F8FA':'#fff',border:flat?'none':'1px solid #E5E7EB',borderRadius:flat?0:20,boxShadow:flat?'none':'0 8px 24px rgba(15,23,42,.06)'}}>{flat?null:<div style={{height:44,background:'#f8fafc',display:'flex',alignItems:'center',padding:'0 14px',gap:8,borderBottom:'1px solid #E5E7EB'}}>{hideChips?null:<><span style={{width:12,height:12,borderRadius:6,background:'#f87171'}}/><span style={{width:12,height:12,borderRadius:6,background:'#fbbf24'}}/><span style={{width:12,height:12,borderRadius:6,background:'#34d399'}}/></>}<span>{video?'操作演示':'https://example.test/docs'}</span></div>}<div style={{position:'relative',height:flat?'100%':'calc(100% - 44px)'}}> {src && video ? (
+    <OffthreadVideo src={src} muted={muted} style={{width:'100%',height:'100%',objectFit:fit}}/>
+  ) : src?<img src={src} alt="Captured page" style={{width:'100%',height:'100%',objectFit:'cover',objectPosition:'top'}}/>:<div style={{height:'100%',background:'#e5e7eb'}}/>}{flat||video?null:<div style={{position:'absolute',left:'12%',top:'28%',width:'46%',height:'22%',border:`4px solid ${ACCENT}`,boxShadow:'0 0 0 999px rgba(28,25,23,.28)'}}/>}</div></div>;
 }
 
 export function DualHeadline({line1, line2, keyword}:{line1:string;line2?:string;keyword?:string}){
