@@ -1,0 +1,50 @@
+{
+  "id": "start-from-diagnostic-gap",
+  "data": {
+    "name": "从眼前无法回答的具体问题追到工具",
+    "rationale": "先明确任务及诊断缺口，再引出新机制，可能降低陌生工具的理解成本；仍需要本人试讲验证。",
+    "use": "工具、Agent、自动化或排查教程确有一个普通观众能理解的任务和现有操作缺口。",
+    "avoid": "已有办法足够就不要虚构失败；旧软件行为不能直接当当前版本事实。",
+    "original_example": "讲 Agent 日志时，从无法知道长任务停在哪一步的假设开始，对比普通状态提示与逐步事件记录，再解释可观测性。",
+    "evaluation": "观众能复述要解决的具体问题、新工具提供的信息及它的局限。",
+    "problems": [
+      "hook",
+      "structure",
+      "clarity",
+      "evidence"
+    ],
+    "tags": [
+      "Agent",
+      "日志",
+      "调试",
+      "工具",
+      "工作流",
+      "教程",
+      "可观测性"
+    ],
+    "steps": [
+      "描述一个具体任务。",
+      "交代现有方案缺少的观察信息。",
+      "用独立可验证的操作解释新工具怎样填补缺口。"
+    ],
+    "evidence": [
+      {
+        "study_id": "julia-evans-ruby-observability",
+        "observation_id": "problem",
+        "fingerprint": "8c59c0eb2a7c136b1c3509d50de719b6fa08d2221ae29f054a829b99e51cc92e",
+        "creator": "Julia Evans",
+        "work": "How to spy on a Ruby program",
+        "work_url": "https://jvns.ca/blog/2016/06/12/a-weird-system-call-process-vm-readv/",
+        "checked_on": "2026-12-25",
+        "id": "problem",
+        "access": "article",
+        "source_url": "https://jvns.ca/blog/2016/06/12/a-weird-system-call-process-vm-readv/",
+        "locator": "文章开头至 step 1: gdb",
+        "observed": "文章先提出想弄清正在运行的程序在做什么的具体需求，比较不同语言已有的诊断手段，再引出 Ruby 的诊断任务。",
+        "limitation": "只分析公开原文的开头与第一步过渡；不是视频、未验证技术工具今天的可用性或传播效果。"
+      }
+    ]
+  },
+  "fingerprint": "2a05b54accde0bb7deae9f0528d47331cb28d553d7b0e79bc1078f6899a820da",
+  "recorded_at": "2026-12-25T06:53:17+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "title": "How a retrieval pipeline actually answers",
+  "format": "tool",
+  "aspect": "16:9",
+  "tts": {
+    "provider": "doubao",
+    "speaker": "YOUR_SPEAKER_ID",
+    "speech_rate": 5,
+    "context_texts": ["用清晰、平稳的讲解语气"]
+  },
+  "brand": {
+    "name": "Demo Studio",
+    "tagline": "See the mechanism, then decide",
+    "show_host": true,
+    "show_mascot": true,
+    "cta": "Follow / Save",
+    "host_avatar": {
+      "src": "assets/v019/host-avatar.svg",
+      "expression": "presenting",
+      "mascot": "assets/v019/mascot.svg"
+    }
+  },
+  "audio": {"bgm": true, "sfx": true, "lead_s": -0.24, "lufs": -15},
+  "scenes": [
+    {"id": "open", "chapter": "Question", "component": "chat-sim", "caption": "先看它到底检索了什么", "keyword": "检索", "index": 1},
+    {"id": "screen", "chapter": "Evidence", "component": "evidence:screencast-rail", "caption": "右侧注释轨保住细字", "keyword": "注释", "index": 2, "props": {"title": "Local studio", "note": "Hit ranking"}},
+    {"id": "window", "chapter": "Evidence", "component": "evidence:window-card", "caption": "软件窗口放在暖纸画布上", "keyword": "窗口", "index": 3, "props": {"title": "Control panel"}},
+    {"id": "map", "chapter": "Map", "component": "vector-map", "caption": "节点位置对应真实来源", "keyword": "来源", "index": 4},
+    {"id": "grid", "chapter": "Map", "component": "icon-grid-2x2", "caption": "四宫格只放关键能力", "keyword": "能力", "index": 5},
+    {"id": "compare", "chapter": "Choice", "component": "split-compare", "caption": "对照之后再排除无效路径", "keyword": "对照", "index": 6, "props": {"left": "Grounded", "right": "Guess"}},
+    {"id": "chart", "chapter": "Trend", "component": "financial-area-chart", "caption": "曲线比口号更接近证据", "keyword": "证据", "index": 7},
+    {"id": "end", "chapter": "Close", "component": "outro", "caption": "先收藏这套核对顺序", "keyword": "核对", "index": 8}
+  ]
+}

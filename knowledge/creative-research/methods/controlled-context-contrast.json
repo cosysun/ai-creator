@@ -1,0 +1,64 @@
+{
+  "id": "controlled-context-contrast",
+  "data": {
+    "name": "固定对象，只改变决定解释的条件",
+    "rationale": "让观众先看到具体差异，可能比直接给术语更容易提出为什么不同的问题；效果需验证。",
+    "use": "抽象技术概念有两个可区分的解释或输出，能构造独立且有意义的条件对照。",
+    "avoid": "没有真实差异的事件不要人为设计反例；辅助比喻不能充当实际技术实验。",
+    "original_example": "讲缓存时，展示同一请求在缓存命中和未命中两个明确假设条件下的处理路径，不伪造延迟数字。",
+    "evaluation": "听完能说出只改变哪一个条件以及为什么结果不同；能区分假设示例和实测。",
+    "problems": [
+      "clarity",
+      "hook",
+      "visual"
+    ],
+    "tags": [
+      "Attention",
+      "Transformer",
+      "缓存",
+      "上下文",
+      "原理",
+      "对照",
+      "技术"
+    ],
+    "steps": [
+      "先固定一个观众认识的对象。",
+      "改变一个与结论有关的条件，展示差异。",
+      "用简单语言解释差异机制，并讲清示意的局限。"
+    ],
+    "evidence": [
+      {
+        "study_id": "3b1b-attention-context",
+        "observation_id": "context",
+        "fingerprint": "be4d0bb6375030a68625a68b146b07722082454b4848682df4237661cfe695d2",
+        "creator": "3Blue1Brown",
+        "work": "Attention in transformers, step-by-step",
+        "work_url": "https://www.3blue1brown.com/lessons/attention/",
+        "checked_on": "2026-12-25",
+        "id": "context",
+        "access": "article",
+        "source_url": "https://www.3blue1brown.com/lessons/attention/",
+        "locator": "Motivating Examples",
+        "observed": "作者文章并排展示同一个英语词在三种语境中的不同含义，再引入上下文影响理解的问题。",
+        "limitation": "核对课程站文字改编的该段，不宣称看过原视频或知道观看效果。"
+      },
+      {
+        "study_id": "3b1b-attention-context",
+        "observation_id": "boundary",
+        "fingerprint": "be4d0bb6375030a68625a68b146b07722082454b4848682df4237661cfe695d2",
+        "creator": "3Blue1Brown",
+        "work": "Attention in transformers, step-by-step",
+        "work_url": "https://www.3blue1brown.com/lessons/attention/",
+        "checked_on": "2026-12-25",
+        "id": "boundary",
+        "access": "article",
+        "source_url": "https://www.3blue1brown.com/lessons/attention/",
+        "locator": "The Attention Pattern; Queries",
+        "observed": "作者先限制一个示意情境的任务，再将抽象向量运算与该任务对应，同时说明示例并非真实模型内部行为的证明。",
+        "limitation": "观察来自页面文字，未验证实际模型注意力头行为，也不依此证明传播效果。"
+      }
+    ]
+  },
+  "fingerprint": "0d0fa9efd256a55bc1839b3cdcd3a23e170928a55c94870000181326dd80e8c2",
+  "recorded_at": "2026-12-25T06:53:17+00:00"
+}

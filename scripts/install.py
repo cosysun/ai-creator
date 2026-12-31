@@ -8,14 +8,14 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ("creator", "topic-research", "content-discussion", "video-script")
+CORE = ("creator", "topic-research", "creative-research", "writing-quality", "editorial-desk", "content-discussion", "video-script", "voice-studio", "motion-studio", "film-qa", "cover-publisher", "remotionui-animation", "cinetic-studio", "cinetic")
 
 
 def validate_skills(root):
     for name in CORE:
         p = root / ".agents" / "skills" / name / "SKILL.md"
         text = p.read_text(encoding="utf-8")
-        m = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n---\n", text)
+        m = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: ([^\n]+)\n(?:[a-z-]+: [^\n]+\n)*---\n", text)
         if not m or m[1] != name or not 0 < len(m[2]) <= 1024 or not text[m.end():].strip():
             raise ValueError(f"Skill 格式无效：{name}")
 

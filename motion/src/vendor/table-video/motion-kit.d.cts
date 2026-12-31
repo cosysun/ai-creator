@@ -1,0 +1,12 @@
+type Ease = (p: number) => number;
+type Event = {t:number};
+export const ease: Record<"camera"|"push"|"reveal"|"travel"|"process"|"leave"|"fall", Ease>;
+export const LAG: Record<"near"|"mid"|"far",number>;
+export function seg(t:number, start:number, end:number, easing?:Ease):number;
+export function bump(t:number,start:number,dur:number):number;
+export function respond<T extends Event>(t:number, events:T[], fn:(dt:number,event:T)=>number, options?:{lag?:number}):number;
+export function dampedStep(dt:number, options?:{zeta?:number;omega?:number}):number;
+export function sway(dt:number, options?:{hz?:number;decay?:number;span?:number}):number;
+export function drop(t:number,t0:number,t1:number,height:number):{y:number;squash:number;contact:boolean;follower:number};
+export function actionEnvelope(t:number,start:number,options?:{anticipation?:number;release?:number;squash?:number;stretch?:number;settle?:number}):number;
+export function cameraTiming(start:number,end:number,easing?:Ease): (t:number)=>number;

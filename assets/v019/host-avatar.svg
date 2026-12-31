@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="HostAvatar placeholder">
+  <circle cx="64" cy="64" r="62" fill="#FAF8F4" stroke="#1C1917" stroke-width="3"/>
+  <circle cx="64" cy="54" r="22" fill="#F3D2B3"/>
+  <path d="M30 112c6-24 22-34 34-34s28 10 34 34" fill="#2F5D50"/>
+  <circle cx="56" cy="52" r="3" fill="#1C1917"/>
+  <circle cx="72" cy="52" r="3" fill="#1C1917"/>
+  <path d="M54 64c4 5 16 5 20 0" fill="none" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

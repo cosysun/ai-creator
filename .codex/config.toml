@@ -1,0 +1,3 @@
+[mcp_servers.remotion-ui]
+command = "python3"
+args = ["scripts/remotionui_mcp.py"]

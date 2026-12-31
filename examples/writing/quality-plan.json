@@ -1,0 +1,169 @@
+{
+  "point": "把你会怎么审核一页周报讲清楚，才能把审稿经验交给 AI 复用。",
+  "audience": "用 AI 写工作报告的人",
+  "angles": [
+    {
+      "id": "delete",
+      "opening": "这页周报的标题，得删六个字。",
+      "question": "一句话里哪一半能从表里算出来？",
+      "detail": "订单从八十变成一百，表里却没有广告数据。",
+      "story": {
+        "opening": "观众作答",
+        "arc": "纠错追因",
+        "ending": "迁移练习"
+      }
+    },
+    {
+      "id": "handover",
+      "opening": "同事接手你的周报，最该带走哪份文件？",
+      "question": "留下成品还是留下审核办法？",
+      "detail": "对比一张正确的成品和一张带批注的错例。",
+      "story": {
+        "opening": "场景对话",
+        "arc": "取舍决策",
+        "ending": "作者判断"
+      }
+    }
+  ],
+  "selected": "delete",
+  "why": "观众先亲手审一句话，再把刚才做过的动作写成规则。片尾换一个行业检验是否学会。",
+  "evidence": [
+    {
+      "quote": "假设上周八十单",
+      "kind": "hypothesis",
+      "basis": "全部示意数据，演示画面角落写模拟周报。没有 AI 实测记录。"
+    },
+    {
+      "quote": "涨了四分之一",
+      "kind": "fact",
+      "basis": "按上周订单量作分母。",
+      "ref": "F01"
+    },
+    {
+      "quote": "这种标题最容易让人信",
+      "kind": "opinion",
+      "basis": "拟议判断，试读时校准，不声称做过用户实验。"
+    },
+    {
+      "quote": "写进 SKILL.md",
+      "kind": "fact",
+      "basis": "使用兼容 Agent，准备含名称和描述的技能目录。",
+      "ref": "F02"
+    },
+    {
+      "quote": "客服培训见效",
+      "kind": "hypothesis",
+      "basis": "结尾另出一道模拟题，画面用两周差评数量 10、5。"
+    }
+  ],
+  "quality": {
+    "claim": "审核 AI 周报时，计算正确并不能证明原因，应把证据要求写成可复用规则。",
+    "audience_question": "标题中的哪六个字无法从订单表证明？",
+    "mechanism": "订单增幅可以复算，广告是否投放及其效果必须另有证据。",
+    "boundary": "例子是模拟数据；Skill 需兼容宿主，不保证每次审核准确。",
+    "takeaway": "遇到原因判断先寻找对应证据，没有就只写观察到的变化。",
+    "mode": "new",
+    "script_sha": "efd061a266e94b85dd5742964669ff2dc88b55353252350f87a1d9227d03b07b",
+    "beats": [
+      {
+        "start": 1,
+        "end": 5,
+        "role": "question",
+        "quote": "得删六个字",
+        "contribution": "给出实际周报句子和待删任务",
+        "relation": "让观众先产生对原因与数字的疑问"
+      },
+      {
+        "start": 6,
+        "end": 12,
+        "role": "evidence",
+        "quote": "表里压根没写",
+        "contribution": "可复算的增幅和未提供的广告信息形成区别",
+        "relation": "说明算对数字不能证明因果"
+      },
+      {
+        "start": 13,
+        "end": 17,
+        "role": "inference",
+        "quote": "先找到支持它的证据",
+        "contribution": "将一次纠错变为审稿准则",
+        "relation": "直接给出证据不足时怎样处理"
+      },
+      {
+        "start": 18,
+        "end": 22,
+        "role": "mechanism",
+        "quote": "周报审核 Skill",
+        "contribution": "将规则与错例保存成兼容 Agent 的复用方法",
+        "relation": "说明如何让下一次审核沿用判断"
+      },
+      {
+        "start": 23,
+        "end": 26,
+        "role": "payoff",
+        "quote": "这回，你删哪六个字",
+        "contribution": "客服新例检验同一判断",
+        "relation": "检验观众是否理解而非记住标题"
+      }
+    ],
+    "reviewer": {
+      "mode": "self",
+      "identity": "示例文档编辑 Agent",
+      "scope": "逐句冷读和示例论证审查；无独立编辑或真人"
+    },
+    "checks": {
+      "thesis": {
+        "quote": "得删六个字",
+        "finding": "问题指向具体错误而非泛泛讲 AI",
+        "action": "保留任务，紧接模拟数据",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "reasoning": {
+        "quote": "表里压根没写",
+        "finding": "缺广告数据只能说明无法归因，不能排除广告有效",
+        "action": "保留证据不足的窄结论",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "depth": {
+        "quote": "先找到支持它的证据",
+        "finding": "观众可从一次纠错转向可复用判断",
+        "action": "保留规则以及找不到时的处理",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "delivery": {
+        "quote": "没毛病",
+        "finding": "口语短句帮助停顿；紧邻实际计算而非表演亲历",
+        "action": "保留一次，不反复加语气词",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "accuracy": {
+        "quote": "涨了四分之一",
+        "finding": "80 到 100 可复算，不能推断广告因果，模拟前提已明说",
+        "action": "保留范围，并核对 F01",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "payoff": {
+        "quote": "这回，你删哪六个字",
+        "finding": "客服例可在无培训证据时独立应用",
+        "action": "保留新任务，不总结空话",
+        "severity": "minor",
+        "verdict": "retain"
+      }
+    },
+    "signal_responses": {
+      "b9b2868d3064292f": {
+        "verdict": "retain",
+        "reason": "开场模拟错例，正文明确拆除无证据的广告归因，不是作者事实断言。"
+      },
+      "d5f543930bb3360a": {
+        "verdict": "retain",
+        "reason": "结尾模拟错例，只有差评数量，要求观众删除无据的培训因果。"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "files": {
+    "src/remotion/lib/chart-utils.ts": {
+      "component": "chart-utils",
+      "sha256": "3dc818958372659d78ec846451c71b860f7e129f778ae2c33cecee883e0290d4"
+    },
+    "src/remotion/lib/font-ready.ts": {
+      "component": "font-ready",
+      "sha256": "7f296381d4d70830ae1295c0f582ecc49feca7f582f1d48a6838e86e0d6aacd4"
+    },
+    "src/remotion/lib/layout.ts": {
+      "component": "layout",
+      "sha256": "344c03c20506938f69d914e76e177e439066f73c6342c35d0b844c5b4406baae"
+    },
+    "src/remotion/lib/motion-tokens.ts": {
+      "component": "motion-tokens",
+      "sha256": "3d7f6f57a50006183aebdb62b923f5e4411a2327a60dcc653eb6c0f1047cb6af"
+    },
+    "src/remotion/lib/poster.tsx": {
+      "component": "poster",
+      "sha256": "95d8100e29b075d0dd11a486b8fcf15f760804e2e5fd99ad09d136037b124b49"
+    },
+    "src/remotion/lib/timing.ts": {
+      "component": "timing",
+      "sha256": "a4dc4b591576d11ce2a5223f0c75c3e0e6a3f81e4a152f5d92dbf69abe1073bf"
+    },
+    "src/remotion/primitives/comparison-bars.tsx": {
+      "component": "comparison-bars",
+      "sha256": "2c79c8b087a0025fb8c20c49a04928458913cf7f2e9d1edf7172a317b120dc4d"
+    },
+    "src/remotion/primitives/connector-lines.tsx": {
+      "component": "connector-lines",
+      "sha256": "84db2181bd5faf8f59b5e4c367d9c883a10c33d5dbca0f08b40691bfa49bb1db"
+    },
+    "src/remotion/primitives/motion-blur.tsx": {
+      "component": "motion-blur",
+      "sha256": "6e96259354a250a702bbbd783cc2bac88965d04870e23610f6e5192ca09d3743"
+    },
+    "src/remotion/scenes/metric-ticker/index.tsx": {
+      "component": "metric-ticker",
+      "sha256": "7d309ab913ccbd0c10b53f1802f83ca596803d6a455aa38dc2b63e268c0435bd"
+    }
+  }
+}

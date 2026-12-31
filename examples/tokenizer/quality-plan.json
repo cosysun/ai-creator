@@ -1,0 +1,160 @@
+{
+  "point": "一个汉字不一定对应一个 Token，先弄清楚分词器学过什么。",
+  "audience": "想估算中文输入长度的人",
+  "selected": "tiles",
+  "why": "用三张小票做一次可复核的合并。只用账单切入会混入计价、缓存和产品差异。",
+  "angles": [
+    {
+      "id": "tiles",
+      "opening": "奶茶店，奶茶杯，奶茶粉。",
+      "question": "哪两张字牌能先合在一起？",
+      "detail": "把九张字牌拼成六张，原文照样能读出来。",
+      "story": {
+        "opening": "物件特写",
+        "arc": "逐步构建",
+        "ending": "行动建议"
+      }
+    },
+    {
+      "id": "bill",
+      "opening": "这两行字一样长，账单却不同。",
+      "question": "相同字数能不能直接用来比价？",
+      "detail": "需要两个可核验的计数与同一计价口径，当前没有实测。",
+      "story": {
+        "opening": "反常结果",
+        "arc": "对照实验",
+        "ending": "保留未知"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "quote": "假设这三张小票上",
+      "kind": "hypothesis",
+      "basis": "模拟教学，只统计每张票内部的相邻字。"
+    },
+    {
+      "quote": "每次挑最常一起出现的相邻两块",
+      "kind": "fact",
+      "basis": "本例只讲简化版训练步骤，不跨词边界。",
+      "ref": "F01"
+    },
+    {
+      "quote": "现在只要六张",
+      "kind": "fact",
+      "basis": "三组各剩两块。",
+      "ref": "F02"
+    },
+    {
+      "quote": "先弄清楚它用的是哪个分词器",
+      "kind": "opinion",
+      "basis": "给需要估算文本长度的观众的建议。"
+    }
+  ],
+  "quality": {
+    "claim": "简化 BPE 例子说明 Token 不等于汉字，应使用实际分词器计数。",
+    "audience_question": "九个汉字是否一定对应九个 Token？",
+    "mechanism": "频繁相邻块在训练中可以合并，一块可能含多个字符。",
+    "boundary": "仅展示一轮简化训练，真实系统的分词规则可能不同。",
+    "takeaway": "使用目标模型对应的分词计数工具，而非按字估算。",
+    "mode": "new",
+    "script_sha": "d5234ac333f8dd17d0f5f176e04eb2a6d71a81f0ce01916430be3f0da8a88e20",
+    "beats": [
+      {
+        "start": 1,
+        "end": 4,
+        "role": "question",
+        "quote": "一个字就得占一张牌吗",
+        "contribution": "三张小票和九张牌构成待验证假设",
+        "relation": "明确字符计数与 Token 计数的疑问"
+      },
+      {
+        "start": 5,
+        "end": 12,
+        "role": "mechanism",
+        "quote": "只看同一张小票上的字",
+        "contribution": "规定相邻合并并实际统计频次",
+        "relation": "交代合并选择如何产生"
+      },
+      {
+        "start": 13,
+        "end": 17,
+        "role": "example",
+        "quote": "现在只要六张",
+        "contribution": "做出合并并可逆拆回九字",
+        "relation": "展示块的数量确实不同且信息未丢"
+      },
+      {
+        "start": 18,
+        "end": 21,
+        "role": "inference",
+        "quote": "一轮简化的 BPE 训练",
+        "contribution": "把操作对应到技术术语并限定简化",
+        "relation": "提供 Token 与字符不同的机制"
+      },
+      {
+        "start": 22,
+        "end": 25,
+        "role": "payoff",
+        "quote": "对应的计数工具",
+        "contribution": "说明换分词器后结果不一定一样",
+        "relation": "给出真实计费场景的判断步骤"
+      }
+    ],
+    "reviewer": {
+      "mode": "self",
+      "identity": "示例文档编辑 Agent",
+      "scope": "逐句冷读和示例论证审查；无独立编辑或真人"
+    },
+    "checks": {
+      "thesis": {
+        "quote": "一个字就得占一张牌吗",
+        "finding": "问题具体可演示而非术语定义",
+        "action": "保留三词场景",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "reasoning": {
+        "quote": "整整三回",
+        "finding": "频次选择须由前面相邻统计得到",
+        "action": "保留逐项统计和边界",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "depth": {
+        "quote": "九个字又回来了",
+        "finding": "拆回显示合并不是删除字符",
+        "action": "保留可逆操作",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "delivery": {
+        "quote": "茶和杯，也只有一回",
+        "finding": "近似句故意并列统计不同相邻对",
+        "action": "保留对比",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "accuracy": {
+        "quote": "一轮简化的 BPE 训练",
+        "finding": "仅演示简化一轮，不能推论真实分词器切法",
+        "action": "保留简化限定与实际计数建议",
+        "severity": "minor",
+        "verdict": "retain"
+      },
+      "payoff": {
+        "quote": "对应的计数工具",
+        "finding": "观众能判断应查实际模型分词器",
+        "action": "不把模拟计数推广到真实价格",
+        "severity": "minor",
+        "verdict": "retain"
+      }
+    },
+    "signal_responses": {
+      "0219ebc9e35c9729": {
+        "verdict": "retain",
+        "reason": "两句分别统计茶店和茶杯，是比较候选相邻对，不是复述。"
+      }
+    }
+  }
+}
