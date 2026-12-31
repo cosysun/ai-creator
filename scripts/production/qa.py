@@ -13,6 +13,7 @@ from .config import validate
 from .cover import write_cover, validate_cover
 from .diversity import check_diversity
 from .html_render import write_scene
+from .brandkit import hex_rgb
 from .layout import subtitle_in_safe_zone
 from .sfx import write_library
 
@@ -123,7 +124,19 @@ def _png_rgb(path):
     return arr.reshape(height, width, 3)
 
 
-def stage_coverage(png_path, spec, paper=(250, 248, 244), thresh=4):
+def blank_delta(spec, override=None):
+    if override is not None:
+        return int(override)
+    if spec.get("blank_delta") is not None:
+        return int(spec["blank_delta"])
+    theme = (spec.get("theme") or {}).get("name") or ""
+    paper = hex_rgb(spec.get("paper") or "#FAF8F4")
+    if theme == "editorial-minimal" or min(paper) >= 245:
+        return 4
+    return 4
+
+
+def stage_coverage(png_path, spec, paper=None, thresh=None):
     import numpy as np
 
     frame = _png_rgb(png_path)
@@ -131,8 +144,10 @@ def stage_coverage(png_path, spec, paper=(250, 248, 244), thresh=4):
     crop = frame[stage["y"] : stage["y"] + stage["h"], stage["x"] : stage["x"] + stage["w"]]
     if crop.size == 0:
         return 0.0
-    delta = np.abs(crop.astype("int16") - np.array(paper, dtype="int16"))
-    covered = (delta.max(axis=2) > thresh).mean()
+    paper_rgb = paper or hex_rgb(spec.get("paper") or "#FAF8F4")
+    delta_cut = blank_delta(spec, thresh)
+    delta = np.abs(crop.astype("int16") - np.array(paper_rgb, dtype="int16"))
+    covered = (delta.max(axis=2) > delta_cut).mean()
     return float(covered)
 
 
@@ -147,7 +162,7 @@ def check_blank_frames(config, frame_paths):
         enter = float(scene.get("enter_delay_s", 0.0))
         if enter > 0.15:
             issues.append(f"{scene['id']} 主视觉进入晚于 t_beat+0.15s")
-        coverage = stage_coverage(png, spec)
+        coverage = stage_coverage(png, spec, thresh=spec.get("blank_delta"))
         if coverage < 0.20:
             issues.append(f"{scene['id']} 舞台覆盖率 {coverage:.0%} < 20%")
         # 1-second sampling marks: each still represents a 1s beat sample.

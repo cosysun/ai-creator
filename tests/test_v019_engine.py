@@ -156,6 +156,46 @@ class MotionCaptureTests(unittest.TestCase):
         self.assertLess(abs(motion.center_first_reflow(1, 100, 20) - 20), 1)
         self.assertNotEqual(motion.impact_shake(0.2, 0.1), 0)
 
+    def test_blank_frame_white_card_on_minimal_canvas(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        folder = Path(tmp.name)
+        empty = folder / "empty.png"
+        carded = folder / "card.png"
+        subprocess = __import__("subprocess")
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=0xF7F8FA:s=1080x1440", "-frames:v", "1", str(empty)],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-f", "lavfi", "-i", "color=c=0xF7F8FA:s=1080x1440",
+                "-f", "lavfi", "-i", "color=c=0xFFFFFF:s=720x480",
+                "-filter_complex", "overlay=180:480",
+                "-frames:v", "1", str(carded),
+            ],
+            check=True,
+        )
+        spec = {
+            "stage": {"x": 60, "y": 360, "w": 960, "h": 760},
+            "paper": "#F7F8FA",
+            "theme": {"name": "editorial-minimal"},
+            "blank_delta": 4,
+        }
+        self.assertLess(qa.stage_coverage(empty, spec, thresh=4), 0.20)
+        self.assertGreaterEqual(qa.stage_coverage(carded, spec, thresh=4), 0.20)
+        self.assertLess(qa.stage_coverage(carded, spec, thresh=8), 0.20)
+
+    def test_minimal_theme_sample(self):
+        data = config.load(ROOT / "examples" / "v019" / "episode-3x4-minimal.json")
+        self.assertEqual(data["theme"], "editorial-minimal")
+        self.assertEqual(data["layout"]["paper"], "#F7F8FA")
+        self.assertEqual(data["brand"]["top_right_mark"], "TechBrief")
+        html = __import__("production.html_render", fromlist=["scene_html"]).scene_html(data, data["scenes"][1], 2)
+        self.assertIn("#F7F8FA", html)
+        self.assertIn("TechBrief", html)
+
     def test_offline_fixture_capture(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -6,7 +6,7 @@ import html
 import json
 from pathlib import Path
 
-from .brandkit import avatar_svg, header_state, outro_for
+from .brandkit import avatar_svg, header_state, headline_font_family, outro_for, theme_of
 from .layout import ACCENT, INK, PAPER, dual_headline, highlight_caption, subtitle_style
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -23,23 +23,33 @@ def _box(box):
 def paper_css(spec):
     badge = int(spec.get("badge_min") or 24)
     body = int(spec.get("body_min") or 28)
+    theme = spec.get("theme") or {}
+    paper = theme.get("paper") or spec.get("paper") or PAPER
+    grid = theme.get("grid") or "#efeae2"
+    card = theme.get("card") or "#fffdf8"
+    line = theme.get("line") or "#e6e0d6"
+    shadow = theme.get("shadow") or "0 10px 30px rgba(28,25,23,.08)"
+    radius = int(theme.get("radius") or 20)
+    border = theme.get("border") or f"1px solid {line}"
+    headline_font = spec.get("headline_font_family") or "WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif"
     return f"""
     *{{box-sizing:border-box;}}
-    html,body{{margin:0;padding:0;background:{PAPER};color:{INK};
+    html,body{{margin:0;padding:0;background:{paper};color:{INK};
       font-family:'WenQuanYi Micro Hei','Noto Sans CJK SC',sans-serif;font-size:{body}px;}}
     .canvas{{position:relative;width:{spec['width']}px;height:{spec['height']}px;overflow:hidden;
-      background-color:{PAPER};
-      background-image:linear-gradient(#efeae2 1px,transparent 1px),linear-gradient(90deg,#efeae2 1px,transparent 1px);
+      background-color:{paper};
+      background-image:linear-gradient({grid} 1px,transparent 1px),linear-gradient(90deg,{grid} 1px,transparent 1px);
       background-size:24px 24px;}}
     .abs, .card, .pill{{box-sizing:border-box;}}
     .abs{{position:absolute;}}
     .pill{{display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:#fff;
-      border:1px solid #e6e0d6;font-weight:700;font-size:{badge}px;}}
-    .card{{background:#fffdf8;border:1px solid #e6e0d6;border-radius:20px;
-      box-shadow:0 10px 30px rgba(28,25,23,.08);padding:20px;font-size:{body}px;}}
+      border:{border};font-weight:700;font-size:{badge}px;}}
+    .card{{background:{card};border:{border};border-radius:{radius}px;
+      box-shadow:{shadow};padding:20px;font-size:{body}px;}}
     .muted{{color:#6B6560;font-size:{body}px;}}
     .accent{{color:{ACCENT};}}
     h2,h3{{margin:0 0 12px;font-size:{max(body+4, 36)}px;}}
+    [data-role="headline"]{{font-family:{headline_font};}}
     """
 
 
@@ -89,6 +99,14 @@ def header_html(scene, brand, spec):
     bits = [
         f'<div class="abs pill" data-role="chapter" style="{_box(state["chapter_box"])}">{_esc(state["chapter"])}</div>'
     ]
+    mark = state.get("top_right_mark") or state.get("brand") or "BrandName"
+    mark_box = dict(state["avatar_box"])
+    mark_box["x"] = max(24, mark_box["x"] - 168)
+    mark_box["w"] = 160
+    bits.append(
+        f'<div class="abs" data-role="brand-mark" style="{_box(mark_box)}display:flex;align-items:center;'
+        f'justify-content:flex-end;font-weight:800;font-size:24px;">{_esc(mark)}</div>'
+    )
     if state["show_host"] or state["show_mascot"]:
         avatar = avatar_svg(state["expression"])
         bits.append(
@@ -405,25 +423,42 @@ def _timeline_ladder(payload):
 
 def _real_web_frame(payload):
     src = payload.get("src") or ""
+    hide_chips = bool(payload.get("hideChips") or payload.get("hide_chips"))
+    full_bleed = bool(payload.get("fullBleed") or payload.get("full_bleed") or payload.get("clean"))
+    chrome = payload.get("chrome") or payload.get("web_chrome") or "macos"
     img = f'<img src="{_esc(src)}" alt="Captured page" style="width:100%;height:100%;object-fit:cover;object-position:top;"/>' if src else '<div style="height:100%;background:#e5e7eb;"></div>'
     blur = ""
     for box in payload.get("blur") or []:
         blur += f'<div style="position:absolute;left:{box["x"]}%;top:{box["y"]}%;width:{box["w"]}%;height:{box["h"]}%;backdrop-filter:blur(12px);background:rgba(255,255,255,.35);"></div>'
+    chips = ""
+    if not hide_chips and not full_bleed and chrome == "macos":
+        chips = (
+            '<span style="width:12px;height:12px;border-radius:50%;background:#f87171;"></span>'
+            '<span style="width:12px;height:12px;border-radius:50%;background:#fbbf24;"></span>'
+            '<span style="width:12px;height:12px;border-radius:50%;background:#34d399;"></span>'
+        )
+    bar = ""
+    body_h = "100%"
+    if not full_bleed:
+        bar = (
+            f'<div style="height:44px;background:#f8fafc;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #E5E7EB;">'
+            f'{chips}<span class="muted" style="margin-left:8px;">https://example.test/docs</span></div>'
+        )
+        body_h = "calc(100% - 44px)"
+    spotlight = ""
+    if not full_bleed:
+        spotlight = f'<div style="position:absolute;left:12%;top:28%;width:46%;height:22%;border:4px solid {ACCENT};box-shadow:0 0 0 999px rgba(28,25,23,.28);"></div>'
     return (
         f'<div class="card" data-role="stage-visual" style="height:100%;padding:0;overflow:hidden;">'
-        f'<div style="height:44px;background:#f3f4f6;display:flex;align-items:center;gap:8px;padding:0 14px;">'
-        f'<span style="width:12px;height:12px;border-radius:50%;background:#f87171;"></span>'
-        f'<span style="width:12px;height:12px;border-radius:50%;background:#fbbf24;"></span>'
-        f'<span style="width:12px;height:12px;border-radius:50%;background:#34d399;"></span>'
-        f'<span class="muted" style="margin-left:8px;">https://example.test/docs</span></div>'
-        f'<div style="position:relative;height:calc(100% - 44px);">{img}{blur}'
-        f'<div style="position:absolute;left:12%;top:28%;width:46%;height:22%;border:4px solid {ACCENT};box-shadow:0 0 0 999px rgba(28,25,23,.28);"></div></div></div>'
+        f'{bar}<div style="position:relative;height:{body_h};">{img}{blur}{spotlight}</div></div>'
     )
 
 
 def scene_html(config, scene, index):
     spec = dict(config["layout"])
     brand = config["brand"]
+    spec["theme"] = spec.get("theme") or theme_of(brand, config)
+    spec["headline_font_family"] = brand.get("headline_font_family") or headline_font_family(brand)
     scene = dict(scene, index=index)
     kind = scene.get("component") or "card"
     payload = dict(scene.get("props") or {})

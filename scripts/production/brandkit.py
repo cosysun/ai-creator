@@ -3,6 +3,51 @@
 from .diversity import character_allowed
 from .layout import ACCENT, INK, PAPER
 
+THEMES = {
+    "editorial": {
+        "name": "editorial",
+        "paper": PAPER,
+        "grid": "#efeae2",
+        "card": "#fffdf8",
+        "line": "#e6e0d6",
+        "shadow": "0 10px 30px rgba(28,25,23,.08)",
+        "radius": 20,
+        "border": "1px solid #e6e0d6",
+    },
+    "editorial-minimal": {
+        "name": "editorial-minimal",
+        "paper": "#F7F8FA",
+        "grid": "#E8EAEE",
+        "card": "#FFFFFF",
+        "line": "#E5E7EB",
+        "shadow": "0 8px 24px rgba(15,23,42,.06)",
+        "radius": 16,
+        "border": "1px solid #E5E7EB",
+    },
+}
+
+
+def theme_of(brand=None, config=None):
+    name = None
+    if isinstance(config, dict):
+        name = config.get("theme")
+    if not name and isinstance(brand, dict):
+        name = brand.get("theme")
+    return dict(THEMES.get(name or "editorial", THEMES["editorial"]))
+
+
+def hex_rgb(value):
+    raw = (value or "#FAF8F4").lstrip("#")
+    return tuple(int(raw[i : i + 2], 16) for i in (0, 2, 4))
+
+
+def top_right_mark(brand):
+    return (brand or {}).get("top_right_mark") or (brand or {}).get("name") or "BrandName"
+
+
+def headline_font_family(brand):
+    return (brand or {}).get("headline_font_family") or "WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif"
+
 EXPRESSIONS = {
     "smile": "M54 64c4 6 16 6 20 0",
     "curious": "M56 66c6 2 12 0 16-3",
@@ -38,6 +83,8 @@ def header_state(scene, brand, spec):
         "mascot_src": (brand.get("host_avatar") or {}).get("mascot") or "assets/v019/mascot.svg",
         "chapter_box": spec["chapter"],
         "avatar_box": spec["avatar"],
+        "top_right_mark": top_right_mark(brand),
+        "headline_font_family": headline_font_family(brand),
     }
 
 

@@ -88,7 +88,7 @@ def main(argv=None):
         root = Path(__file__).resolve().parents[2]
         out = Path(args.output)
         reports = []
-        for name in ("episode-16x9.json", "episode-3x4.json", "episode-9x16.json"):
+        for name in ("episode-16x9.json", "episode-3x4.json", "episode-3x4-minimal.json", "episode-9x16.json"):
             reports.append(
                 run_qa(root / "examples" / "v019" / name, out / name.replace(".json", ""), cover_path=root / "examples" / "v019" / "cover-3x4.json")
             )

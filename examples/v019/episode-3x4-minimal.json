@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "title": "A minimal editorial cut of the same decision",
+  "format": "concept",
+  "aspect": "3:4",
+  "theme": "editorial-minimal",
+  "qa": {"blank_delta": 4},
+  "tts": {
+    "provider": "minimax",
+    "speaker": "YOUR_SPEAKER_ID",
+    "speech_rate": 0
+  },
+  "brand": {
+    "name": "TechBrief",
+    "theme": "editorial-minimal",
+    "tagline": "机制先于结论",
+    "top_right_mark": "TechBrief",
+    "headline_font_family": "WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif",
+    "show_host": false,
+    "show_mascot": false,
+    "hide_chips": true,
+    "web_chrome": "macos",
+    "takeaway": "倒计时结束不等于系统已经做完判断。",
+    "choices": [
+      {"id": "A", "label": "先看时钟"},
+      {"id": "B", "label": "先看门槛"},
+      {"id": "C", "label": "先看失败态"}
+    ],
+    "host_avatar": {
+      "src": "assets/v019/host-avatar.svg",
+      "expression": "calm",
+      "mascot": "assets/v019/mascot.svg"
+    }
+  },
+  "scenes": [
+    {"id": "hook", "chapter": "Hook", "beat": "hook", "component": "kinetic-poster", "headline": "先看门槛", "headline2": "再宣布完成", "accent_words": ["门槛"], "caption": "数字走到零之前发生了什么", "keyword": "零", "index": 1, "enter_delay_s": 0.08, "props": {"title": "先看门槛"}},
+    {"id": "web", "chapter": "Source", "component": "real-web-frame", "headline": "原页放进浅色窗", "headline2": "细字仍要可读", "accent_words": ["可读"], "caption": "网页证据保持干净边框", "keyword": "证据", "index": 2, "props": {"hideChips": true, "chrome": "macos"}},
+    {"id": "compare", "chapter": "Compare", "component": "split-compare", "headline": "左边是信号", "headline2": "右边才是门槛", "accent_words": ["门槛"], "caption": "先分清通知和生效", "keyword": "生效", "index": 3, "props": {"left": "Alert arrived", "right": "Gate still shut"}},
+    {"id": "end", "chapter": "Close", "beat": "outro", "component": "outro", "headline": "留下你的判断", "headline2": "评论区选 A B C", "accent_words": ["判断"], "caption": "评论区留下你的选择", "keyword": "选择", "index": 4}
+  ]
+}

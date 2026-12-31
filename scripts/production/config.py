@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .brandkit import THEMES, theme_of
 from .layout import ASPECTS, FORMATS, resolve
 
 TTS_PROVIDERS = ("doubao", "minimax")
@@ -57,8 +58,16 @@ def validate(data):
             raise ValueError(f"第 {i} 个 scene 缺少 id")
         if not scene.get("chapter"):
             raise ValueError(f"第 {i} 个 scene 缺少 chapter")
+    theme_name = data.get("theme") or brand.get("theme") or "editorial"
+    if theme_name not in THEMES:
+        raise ValueError("theme 仅支持 editorial 或 editorial-minimal")
     layout = resolve(data)
+    theme = theme_of(brand, data)
+    layout["paper"] = theme["paper"]
+    layout["theme"] = theme
+    layout["blank_delta"] = int((data.get("qa") or {}).get("blank_delta") or 4)
     checked = dict(data)
+    checked["theme"] = theme_name
     checked["format"] = fmt
     checked["aspect"] = layout["aspect"]
     checked["tts"] = {
@@ -79,6 +88,12 @@ def validate(data):
             "mascot": avatar.get("mascot") or "assets/v019/mascot.svg",
         },
         "cta": brand.get("cta") or "Follow / Save",
+        "theme": theme_name,
+        "top_right_mark": brand.get("top_right_mark") or brand.get("name") or "BrandName",
+        "headline_font_family": brand.get("headline_font_family")
+        or "WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif",
+        "hide_chips": bool(brand.get("hide_chips", False)),
+        "web_chrome": brand.get("web_chrome") or "macos",
     }
     checked["layout"] = layout
     checked["audio"] = data.get("audio") or {

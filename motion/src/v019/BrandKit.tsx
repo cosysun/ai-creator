@@ -1,8 +1,18 @@
 import React from 'react';
 import {ACCENT,INK,PAPER,type Expression} from './tokens';
 
+export const BrandKit = {
+  topRightMark: 'TechBrief',
+  headlineFontFamily: 'WenQuanYi Micro Hei, Noto Sans CJK SC, sans-serif',
+  theme: 'editorial' as 'editorial' | 'editorial-minimal',
+};
+
 export function ChapterPill({index,title}:{index:number;title:string}){
   return <div style={{display:'inline-flex',alignItems:'center',height:48,padding:'0 16px',borderRadius:999,background:'#fff',border:'1px solid #E6E0D6',fontWeight:700,color:INK}}>{String(index).padStart(2,'0')} / {title}</div>;
+}
+
+export function TopRightMark({label=BrandKit.topRightMark}:{label?:string}){
+  return <div style={{fontWeight:800,fontSize:24,color:INK}}>{label}</div>;
 }
 
 export function HostAvatar({expression='calm',size=72}:{expression?:Expression;size?:number}){

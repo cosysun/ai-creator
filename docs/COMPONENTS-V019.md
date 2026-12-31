@@ -35,6 +35,8 @@ python3 scripts/engine.py smoke --output /tmp/ai-creator-v019-smoke
 
 `1080×1440` 使用独立编辑台：顶栏 `y=48–104` 只放章节胶囊和品牌标；上方两行观点标题 56–58px Extra-Bold，墨色加强调色，避免中性说明书标题；中段单焦点舞台 `y=360–1120`、宽 960；底部无边框字幕 `y=1205`、44px 粗体。信息密度高的中间场默认不出角色，角色或吉祥物只在 hook、punchline、outro/CTA 出现。公开示例品牌使用 `Demo Studio` / `TechBrief`。
 
+`theme` 可选 `editorial`（暖纸 `#FAF8F4`）或 `editorial-minimal`（浅灰纸 `#F7F8FA`、纯白卡片、1px 细边和柔和阴影）。`brand.top_right_mark` 固定右上品牌标，`brand.headline_font_family` 指定标题字体。`RealWebFrame` 可用 `hideChips` 隐藏窗口圆点，或 `fullBleed` 做干净满幅。样例见 `examples/v019/episode-3x4-minimal.json`。
+
 ## TTS
 
 `tts.provider` 可选 `doubao` 或 `minimax`。Doubao 调用 `POST https://openspeech.bytedance.com/api/v3/tts/unidirectional`，请求头使用 `X-Api-Key`、`X-Api-Resource-Id: seed-tts-2.0`、`X-Api-Request-Id`。默认可配置 `speaker`、`speech_rate`（默认 5）、`additions.context_texts`，并打开 `audio_params.enable_subtitle`。
@@ -67,7 +69,7 @@ python3 scripts/engine.py smoke --output /tmp/ai-creator-v019-smoke
 
 运动工具在 `scripts/production/motion.py` 与 `motion/src/v019/physics.ts`：解析阻尼弹簧 `spring(t, t0, stiffness, damping)`、跨 beat 水平空间平移、镜头微漂移、冲击微震，以及单元素居中、第二元素进入后再弹簧让位的 Center-First → Spring-Reflow。
 
-真实网页证据用 `node scripts/capture-webpage.mjs --url https://example.test --out capture.png`，也可 `--file` 指向本地样例页。截图放入 `RealWebFrame`，支持聚光放大、高亮扫过、红色标注框，以及用户自备截图的模糊遮罩配置。
+真实网页证据用 `node scripts/capture-webpage.mjs --url https://example.test --out capture.png`，也可 `--file` 指向本地样例页。可用 `PLAYWRIGHT_PATH` 或 `--playwright-path` 指定 Playwright，并会继续查找 `NODE_PATH` 与常见全局 npm/pnpm 路径；找不到时回退系统 Chrome。Chrome 回退使用 `--virtual-time-budget`，超时由 `--timeout-ms` 控制（默认 8000），退出时删除临时配置目录。截图放入 `RealWebFrame`，支持聚光放大、高亮扫过、红色标注框，以及用户自备截图的模糊遮罩配置。
 
 动作默认音效：`enter→pop`、`highlight→ding`、`transition→whoosh`、`money→kaching`、`error/reject→buzzer`、`toggle→switch`、`slam→slam`，可在事件上覆盖。章节切换使用干笔圆形擦除，卡片进出使用弹簧。
 
@@ -81,5 +83,5 @@ Stage-03 封面是 JSON 驱动的 HTML/CSS 模板，支持 3:4 `1080×1440` 与 
 
 预渲染还包含两道门：
 
-- **1 秒空白帧**：按每 1.0 秒取样，非转场帧的中段舞台非背景覆盖率须 `>= 20%`，主视觉须在 `t_beat + 0.15s` 内进入。
+- **1 秒空白帧**：按每 1.0 秒取样，非转场帧的中段舞台非背景覆盖率须 `>= 20%`，主视觉须在 `t_beat + 0.15s` 内进入。像素差阈值默认 `delta > 4`，可用 `qa.blank_delta` 调整；浅色极简主题会按该默认值识别纯白卡片，避免把 `#FFFFFF` 卡片误判为空白。
 - **手机可读性**：3:4 徽章 `>= 24px`、卡片正文 `>= 32px`，16:9 正文 `>= 28px`；标题不得换行溢出，舞台不得裁切，页面控制台错误须为 0。
