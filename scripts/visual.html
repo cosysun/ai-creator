@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self' about:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镜头笔记 · AI Creator</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#f6f3ec;color:#1c2432;margin:4vw auto;padding:0 4vw;max-width:1150px}
+h1,h2{line-height:1.28;letter-spacing:-.03em;margin:.5em 0}h1{font-size:clamp(32px,6vw,64px)}
+small,summary{font-size:14px;color:#815036}summary{cursor:pointer;padding:.5em 0}article{border-top:1px solid #bdbab2;margin:28px 0;padding:25px 0 0}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+section{min-width:0}iframe,img{border:0;display:block;width:100%;aspect-ratio:539/208;border-radius:8px;margin-bottom:10px}
+pre,textarea{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;width:100%;border:0;font:inherit}textarea{height:12em}
+</style>
+<small>AI CREATOR　 /　 MOTION PROMPT</small><h1>镜头笔记</h1>
+<p>先看要讲清的问题，再对照动作、镜头与画风。示例来自 Motion Prompt，展示各自的效果。组合后的分镜仍需试拍。</p>
+<label>筛选镜头　<input id="filter" placeholder="用途、术语或编号" style="padding:10px;border:1px solid #bdbab2;background:white;font:inherit;width:min(66%,420px)"></label>
+<span id="count" aria-live="polite"></span>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+  const input=document.getElementById('filter'), cards=Array.from(document.querySelectorAll('article'));
+  function update(){
+    let n=0;
+    for(const c of cards){
+      c.hidden=!c.textContent.toLowerCase().includes(input.value.trim().toLowerCase());
+      if(!c.hidden) n++;
+    }
+    document.getElementById('count').textContent='　'+n+' / '+cards.length;
+  }
+  input.oninput=update;
+  update();
+});
+</script>

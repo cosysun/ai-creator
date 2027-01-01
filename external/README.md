@@ -37,3 +37,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 对应 Git 树依次为 `ded2b658950f2d854d82c7903fa51aee855cfb44`、`3cf9a8db32597ba3e24b584a3d696f4e11c7d7b6`、`b5b4e23d2e4db251e7342f4502e605c6047c1c7b`。Cinetic 的两个树对象见[原有维护说明](../docs/CINETIC.md)。更新来源后同步检查这些记录。
+
+## v0.22 按需视觉参考
+
+- [Motion Prompt](https://github.com/showheyohtaki/motion-prompt/tree/258f5f35016d1e2104aac9201f24df7a521cbe52) 使用同提交的 Git 子模块。创作者明确纳入该项目。原生入口 external/motion-prompt/skills/motion-prompt/SKILL.md。保留 MIT 署名、文件首行和第三方声明。升级需重新核查代码、图像许可、编号和演示。
+- [Google DESIGN.md](https://github.com/google-labs-code/design.md/tree/326ec860e51fce0241ce4d750df0fe880a374759) 采用其格式与可选官方校验工具 @google/design.md 0.5.0（Apache-2.0）。不绑定运行时。使用说明见[镜头学习](../docs/VISUAL-LIBRARY.md)。
