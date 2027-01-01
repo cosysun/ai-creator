@@ -1,5 +1,6 @@
-# ai-creator v0.20.0-preview
+# ai-creator v0.22.0-preview
 
+[v0.22 视觉参考与镜头学习](docs/VISUAL-LIBRARY.md) · 先查原生动效和运镜，再结合频道规范试拍。
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 
 直接告诉 Agent 本次需要什么。新片沿用 Cinetic，非商业中文口播成稿与文本精修默认使用 [Lieflat](external/lieflat-less-ai-tone/SKILL.md)，先给建议，确认后改写并复测。口播创作、真人配音和终审分别处理。无需启动服务或配置工作流。

@@ -1,0 +1,3 @@
+[submodule "external/motion-prompt"]
+	path = external/motion-prompt
+	url = https://github.com/showheyohtaki/motion-prompt.git
