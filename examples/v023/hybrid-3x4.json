@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "title": "Short knowledge cut: retrieve then answer",
+  "aspect": "3:4",
+  "library": {
+    "visual_query": "推近 固定",
+    "motion_prompt_ids": [
+      "027",
+      "007",
+      "175"
+    ],
+    "creative_methods": [
+      "start-from-diagnostic-gap"
+    ],
+    "review_status": "候选"
+  },
+  "shots": [
+    {
+      "id": "hook-air",
+      "kind": "stock-hud",
+      "duration_ms": 3200,
+      "src": "broll/desk-portrait.mp4",
+      "transition": "light-sweep",
+      "hud": {
+        "label": "Wait time",
+        "metric": "2.4 s",
+        "opacity": 0.3,
+        "box": {
+          "x": 60,
+          "y": 380,
+          "w": 400,
+          "h": 150
+        }
+      },
+      "study_id": "stock-hud-dolly",
+      "motion_id": "027"
+    },
+    {
+      "id": "phone-demo",
+      "kind": "product-focus",
+      "duration_ms": 5000,
+      "src": "scene/terminal.mp4",
+      "source": "vhs",
+      "transition": "push-through",
+      "focus": {
+        "crop": [
+          1800,
+          2200,
+          6400,
+          4200
+        ],
+        "highlight": true
+      },
+      "study_id": "product-focus-push",
+      "motion_id": "027"
+    },
+    {
+      "id": "bars",
+      "kind": "data-causal",
+      "duration_ms": 4200,
+      "component": "node-topology",
+      "caption": "缺口出现之后才引出工具",
+      "transition": "cross-dissolve",
+      "study_id": "causal-count",
+      "motion_id": "007",
+      "evidence": {
+        "source": "演示用假设",
+        "demo": true,
+        "nodes": [
+          "提问",
+          "检索",
+          "回答"
+        ],
+        "edges": [
+          [
+            "提问",
+            "检索"
+          ],
+          [
+            "检索",
+            "回答"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "pause",
+      "kind": "breath",
+      "duration_ms": 2400,
+      "src": "broll/window-light.mp4",
+      "transition": "cut",
+      "study_id": "breath-locked",
+      "motion_id": "175"
+    }
+  ]
+}

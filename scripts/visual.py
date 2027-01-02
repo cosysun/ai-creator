@@ -95,6 +95,11 @@ def page(rows, index, design):
     return "".join(parts)
 
 
+def matches(rows, index, query):
+    return [r for r in rows if r["status"] != "弃用" and query.casefold() in
+                    (brief(r, index) + " " + " ".join(index[i]["name"]["en"] for i in r["refs"])).casefold()]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", type=Path)
@@ -105,8 +110,7 @@ def main():
         index = catalog()
         rows = cards(args.study, index)
         if args.query:
-            rows = [r for r in rows if r["status"] != "弃用" and args.query.casefold() in
-                    (brief(r, index) + " " + " ".join(index[i]["name"]["en"] for i in r["refs"])).casefold()]
+            rows = matches(rows, index, args.query)
         if not rows:
             parser.error("没有匹配的可用案例")
         if args.html:

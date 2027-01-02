@@ -27,6 +27,7 @@ python3 scripts/visual.py examples/v022/study.json --html /tmp/device-study.html
 - study.json 中 id 稳定唯一。source、cue 给出实际来源和片段。intent 写观众的问题，action 写可迁移的动作关系，refs 是本次推荐的上游三位编号，check 写静音复核标准。状态为候选、试用或弃用。试用后追加本期版本、时间和实际结果到私有复盘，区分本人反馈与推测。弃用保留历史，查询不再返回。不根据候选自动改写长期偏好。
 - 先运行 visual.py 私有路径/study.json --query 关键词。可按用途、中文、英文或编号筛选。--html 新文件 会把相邻 DESIGN.md、案例与选中素材打包进独立 HTML，须留在私人位置。打开后点击原提示和分镜指令。动态参考在沙箱内用上游原代码循环播放，美术卡展示单张风格图。离线页不访问外站。图鉴按案例组合参考，不生成最终场景。
 - 用频道已有角色、字幕安全区、配色和封面规范写 DESIGN.md。Google 格式只做传递，具体视频约束保留在正文。安装官方工具后可在本地执行 designmd lint 路径/DESIGN.md。导演在本期 BEATS.md 记所选编号、改动与理由，不自动给所有镜头套统一效果。
+- 新片分镜前必须先查本库、Motion Prompt 编号和 creative-research 方法库，并记录复盘状态。公开练习见 `examples/v023/study.json`。三源混剪镜头见 [LONG-FORM-HYBRID.md](LONG-FORM-HYBRID.md)。
 
 ## 按口播试拍
 

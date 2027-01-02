@@ -74,3 +74,5 @@
 ## 视觉参考与复用
 
 学习参考视频、寻找动效或挑选运镜时读 docs/VISUAL-LIBRARY.md。先查已有作品与私有镜头笔记，按需使用固定版本的 Motion Prompt 原生 Skill。把观察与建议分开，来源时间、参考编号、动作关系、复核方式随案例保存。采用私有 DESIGN.md 的已确认包装，不擅自修改角色和品牌，不把外部参考当成作者偏好。实际试片与反馈再回写私有记录。未初始化子模块不影响已有制作路径。
+
+新片分镜前必须先查库，再写 BEATS 或 motion-plan：运行 `python3 scripts/visual.py <study.json> --query <关键词>`，检索 Motion Prompt 编号，并用 `python3 scripts/content.py creative-find --problem visual` 查看方法库。在分镜计划中记录实际采用的编号、检索词和复盘状态（候选 / 试用 / 弃用）。16:9 长视频与 3:4 短视频的三源混剪见 docs/LONG-FORM-HYBRID.md；Stock B-roll 见 docs/BROLL.md。
