@@ -42,3 +42,7 @@ python3 -m unittest discover -s tests -v
 
 - [Motion Prompt](https://github.com/showheyohtaki/motion-prompt/tree/258f5f35016d1e2104aac9201f24df7a521cbe52) 使用同提交的 Git 子模块。创作者明确纳入该项目。原生入口 external/motion-prompt/skills/motion-prompt/SKILL.md。保留 MIT 署名、文件首行和第三方声明。升级需重新核查代码、图像许可、编号和演示。
 - [Google DESIGN.md](https://github.com/google-labs-code/design.md/tree/326ec860e51fce0241ce4d750df0fe880a374759) 采用其格式与可选官方校验工具 @google/design.md 0.5.0（Apache-2.0）。不绑定运行时。使用说明见[镜头学习](../docs/VISUAL-LIBRARY.md)。
+
+## v0.24 美术索引
+
+[Frame Atlas · Hailey](https://github.com/lhlgithub/frame-atlas/tree/4371041c141096fe0b181c6bc5de18b161a1eb0f) 为自备的本地参考。测试时 atlas.js 的 SHA-256 为 `9b1f86a16e90bb8d55d834148edd122af9ef4bd740c7925587bc8a2d85ee05a7`。此提交未见明确的分发许可，不随引擎复制上游代码、图片或提示词。只通过[美术选样](../docs/ART-DIRECTION.md)查询元数据。

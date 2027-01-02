@@ -131,6 +131,8 @@ def finish(p, dest, release=False):
     report = dest / "scan.json"
     if not release:
         result = scan(film)
+        if "art_direction" in book:
+            result["art_samples"] = style.sample_style(p, book, subject["cues"], film)
         if sha(film) != files["film.mp4"]:
             raise ValueError("扫描期间影片变化")
         if report.exists() or report.is_symlink():
