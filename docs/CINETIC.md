@@ -5,9 +5,10 @@
 ## 先确定画面要解释什么
 
 1. 读取本期脚本、讨论、已校时口播和上次反馈。保留已确认的表达。上游的宣传片时长、横屏默认值、英文排版和品牌片尾不覆盖本期要求。用一个可见变化解释最难的因果，先检查静音能否理解。
-2. 在本期 studio 子目录保留 BRIEF.md、BEATS.md、素材来源、代码和修改记录。把同一设计映射到本期 visual-bible.json 和 motion-plan.json，按句号序号覆盖全片。两份文件的字段见 [视觉质检](FILM-QA.md) 和 [连续动画](CONTINUOUS-MOTION.md)。设计和采用角色时遵守 [视觉表达](VISUAL-EXPRESSION.md)。不要把每句强拆成一张卡。
-3. 取难度最高的动作做小样，观察实际字形、过渡中间帧及手机遮挡。修改后重新渲染，保留可比较的版本。音轨变动重新对齐，画面变动重新送审。
-4. 中文竖屏知识口播（约 2–3 分钟、1080×1920）使用项目预设 `vertical-explainer-zh`，见下文。上游 Studio 技能目录保持原样，不改快照文件。
+2. 写 BEATS 前先查库：`python3 scripts/visual.py` 检索镜头笔记，核对 Motion Prompt 编号，并检索 creative-research 方法。在 BEATS.md 记录采用的编号、检索词和复盘状态。16:9 长片与 3:4 短片的三源混剪见 [LONG-FORM-HYBRID.md](LONG-FORM-HYBRID.md)。
+3. 在本期 studio 子目录保留 BRIEF.md、BEATS.md、素材来源、代码和修改记录。把同一设计映射到本期 visual-bible.json 和 motion-plan.json，按句号序号覆盖全片。两份文件的字段见 [视觉质检](FILM-QA.md) 和 [连续动画](CONTINUOUS-MOTION.md)。设计和采用角色时遵守 [视觉表达](VISUAL-EXPRESSION.md)。不要把每句强拆成一张卡。
+4. 取难度最高的动作做小样，观察实际字形、过渡中间帧及手机遮挡。修改后重新渲染，保留可比较的版本。音轨变动重新对齐，画面变动重新送审。
+5. 中文竖屏知识口播（约 2–3 分钟、1080×1920）使用项目预设 `vertical-explainer-zh`，见下文。上游 Studio 技能目录保持原样，不改快照文件。
 
 ## 预设 `vertical-explainer-zh`（中文竖屏知识口播）
 

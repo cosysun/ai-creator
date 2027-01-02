@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "title": "How a retrieval pipeline actually answers",
+  "aspect": "16:9",
+  "library": {
+    "visual_query": "推近 对照 呼吸",
+    "motion_prompt_ids": ["027", "044", "175", "007"],
+    "creative_methods": ["controlled-context-contrast"],
+    "review_status": "候选"
+  },
+  "shots": [
+    {
+      "id": "open-air",
+      "kind": "stock-hud",
+      "duration_ms": 4200,
+      "src": "broll/server-room.mp4",
+      "transition": "light-sweep",
+      "hud": {
+        "label": "Local index",
+        "metric": "128 ms",
+        "opacity": 0.28,
+        "box": {"x": 80, "y": 120, "w": 420, "h": 140}
+      }
+    },
+    {
+      "id": "demo-focus",
+      "kind": "product-focus",
+      "duration_ms": 5600,
+      "src": "scene/product.mp4",
+      "source": "playwright",
+      "transition": "push-through",
+      "focus": {"crop": [2500, 1800, 4200, 3600], "highlight": true}
+    },
+    {
+      "id": "cause",
+      "kind": "data-causal",
+      "duration_ms": 4800,
+      "component": "scale-bar-chart",
+      "caption": "同一查询，只换是否先检索",
+      "transition": "cross-dissolve"
+    },
+    {
+      "id": "rest",
+      "kind": "breath",
+      "duration_ms": 2800,
+      "src": "broll/hands-keyboard.mp4",
+      "transition": "cut"
+    }
+  ]
+}

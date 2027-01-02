@@ -1,5 +1,6 @@
-# ai-creator v0.22.0-preview
+# ai-creator v0.23.0-preview
 
+[v0.23 三源混剪与 Stock B-roll](docs/LONG-FORM-HYBRID.md) · [B-roll 检索与标准化](docs/BROLL.md) · 16:9 长视频和 3:4 短视频先查镜头库，再组合实拍、录屏和数据动效。
 [v0.22 视觉参考与镜头学习](docs/VISUAL-LIBRARY.md) · 先查原生动效和运镜，再结合频道规范试拍。
 [工作原则](AGENTS.md) · [第三方能力与版本](external/README.md) · [现有能力审计](docs/OPEN-SOURCE-AUDIT.md) · [中文润色对照](examples/selection/README.md)
 
@@ -145,3 +146,7 @@ Mac Apple Silicon + macOS 15+：`brew install --cask oil-oil/tap/oil-studio`。�
 ## v0.20 实景演示（预览）
 
 [网页、终端与已有录屏接入](docs/REAL-SCENES.md) · 支持本地样例、按口播毫秒区间截取、静态遮罩、Remotion 画中画与独立预览。录制需要单独授权，默认不打开个人浏览器。
+
+## v0.23 三源混剪与 Stock B-roll（预览）
+
+[LONG-FORM-HYBRID.md](docs/LONG-FORM-HYBRID.md) 提供 16:9 长视频和 3:4 短视频的四类镜头：氛围 B-roll 加克制 HUD、产品实操推近、全屏数据因果、无大字呼吸镜。Stock 检索、缓存、归属和 ffmpeg 标准化见 [BROLL.md](docs/BROLL.md)。长片配乐按开场、拆解、收束分段，并保留词级音效卡点。分镜前先查视觉笔记、Motion Prompt 编号和方法库。
