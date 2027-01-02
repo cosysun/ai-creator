@@ -75,4 +75,4 @@
 
 学习参考视频、寻找动效或挑选运镜时读 docs/VISUAL-LIBRARY.md。先查已有作品与私有镜头笔记，按需使用固定版本的 Motion Prompt 原生 Skill。把观察与建议分开，来源时间、参考编号、动作关系、复核方式随案例保存。采用私有 DESIGN.md 的已确认包装，不擅自修改角色和品牌，不把外部参考当成作者偏好。实际试片与反馈再回写私有记录。未初始化子模块不影响已有制作路径。
 
-新片分镜前必须先查库，再写 BEATS 或 motion-plan：运行 `python3 scripts/visual.py <study.json> --query <关键词>`，检索 Motion Prompt 编号，并用 `python3 scripts/content.py creative-find --problem visual` 查看方法库。在分镜计划中记录实际采用的编号、检索词和复盘状态（候选 / 试用 / 弃用）。16:9 长视频与 3:4 短视频的三源混剪见 docs/LONG-FORM-HYBRID.md；Stock B-roll 见 docs/BROLL.md。 新片未指定画风时，主 Agent 按 docs/ART-DIRECTION.md 读取最近三期选样和已确认偏好，生成同一场景的三张原创关键帧。展示实图，创作者选定后再写入本期视觉手册并扩展制作。
+新片分镜前必须先查库，再写 BEATS 或 motion-plan：运行 `python3 scripts/visual.py <study.json> --query <关键词>`，检索 Motion Prompt 编号，并用 `python3 scripts/content.py creative-find --problem visual` 查看方法库。在分镜计划中记录实际采用的编号、检索词和复盘状态（候选 / 试用 / 弃用）。16:9 长视频与 3:4 短视频的三源混剪见 docs/LONG-FORM-HYBRID.md；Stock B-roll 见 docs/BROLL.md。 新片未指定画风时，主 Agent 按 docs/ART-DIRECTION.md 读取最近三期选样和已确认偏好，生成同一场景的三张原创关键帧。展示实图，创作者选定后再写入本期视觉手册并扩展制作。 需要聚焦、转场或证据交接时，按 docs/SHOTCRAFT.md 检索具体镜头，沿用口播时基，将实际变体和验收动作写入视觉手册。
