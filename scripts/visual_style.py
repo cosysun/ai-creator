@@ -1,9 +1,11 @@
 """Episode-specific art direction and side-by-side cut review."""
 import json
+import re
 import subprocess
 import tempfile
 from pathlib import Path
 
+from art_direction import digest
 from creator import regular
 from narration import FPS
 
@@ -35,12 +37,27 @@ def load(episode, count):
         last = end
     if last != count:
         raise ValueError("视觉手册须覆盖至最后一句")
+    if "art_direction" in book:
+        art = book["art_direction"]
+        if not isinstance(art, dict) or not filled(art.get("reason")):
+            raise ValueError("选样信息缺失")
+        frame = art.get("frame")
+        if not filled(frame) or not re.fullmatch(r"art-[0-9]+/[0-9]+[.]png", frame):
+            raise ValueError("选样路径无效")
+        path = episode / frame
+        if path.parent.is_symlink() or path.stem != art.get("id") or digest(path) != art.get("sha256"):
+            raise ValueError("选定的关键帧已变化")
+        if digest(episode / "script.md") != art.get("script_sha256"):
+            raise ValueError("口播与选样版本不符")
     return book
 
 
 def checks(book):
     parts = book["段落"]
     rows = ["全片与参考画面的差异及处理", "开头与结尾的视觉呼应"]
+    if "art_direction" in book:
+        rows += ["与选样逐段核对主色和光源方向", "核对材质、角色轮廓与道具连续性",
+                 "解释相邻作品重复选样的原因或确认未重复"]
     for i, part in enumerate(parts):
         if i:
             rows.append(f"切换 {i}→{i+1}｜{parts[i-1]['场景']} → {part['场景']}")
@@ -69,3 +86,35 @@ def contact(film, times, dest):
                         str(Path(tmp) / "pair.png")], check=True)
         with regular(Path(tmp) / "pair.png").open("rb") as src, dest.open("xb") as out:
             out.write(src.read())
+
+
+def appearance(path, seconds=None):
+    """Summarize area colours and local detail. No claim about character identity."""
+    seek = [] if seconds is None else ["-ss", f"{seconds:.5f}"]
+    data = subprocess.check_output(["ffmpeg", "-nostdin", "-v", "error", *seek,
+                                    "-i", str(regular(path).resolve()), "-frames:v", "1",
+                                    "-vf", "scale=64:64", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+    if len(data) != 64 * 64 * 3:
+        raise ValueError("缺少画风抽检帧")
+    bins = [0] * 64
+    gray = []
+    for r, g, b in zip(data[::3], data[1::3], data[2::3]):
+        bins[(r // 64) * 16 + (g // 64) * 4 + b // 64] += 1
+        gray.append((r * 3 + g * 6 + b) // 10)
+    detail = sum(abs(y - gray[i - 1]) for i, y in enumerate(gray) if i % 64) / (64 * 63)
+    return bins, detail
+
+
+def sample_style(episode, book, cues, film):
+    reference = episode / book["art_direction"]["frame"]
+    bins, detail = appearance(reference)
+    results = []
+    for part in book["段落"]:
+        at = part["截至句"]
+        cue = cues[at - 1]
+        seconds = (cue["at"] + cue["end"]) / (2 * FPS)
+        current, edges = appearance(film, seconds)
+        distance = sum(abs(a - b) for a, b in zip(current, bins)) / (2 * 4096)
+        results.append(dict(cue=at, seconds=seconds, color_distance=round(distance, 4),
+                            detail_delta=round(edges - detail, 3)))
+    return results

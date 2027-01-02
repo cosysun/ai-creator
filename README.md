@@ -1,4 +1,6 @@
-# ai-creator v0.23.0-preview
+# ai-creator v0.24.0-preview
+
+[v0.24 美术选样](docs/ART-DIRECTION.md) · 以同一口播场景对照三张原创关键帧，选定后写入本期视觉手册。支持本地 Frame Atlas 索引。
 
 [v0.23 三源混剪与 Stock B-roll](docs/LONG-FORM-HYBRID.md) · [B-roll 检索与标准化](docs/BROLL.md) · 16:9 长视频和 3:4 短视频先查镜头库，再组合实拍、录屏和数据动效。
 [v0.22 视觉参考与镜头学习](docs/VISUAL-LIBRARY.md) · 先查原生动效和运镜，再结合频道规范试拍。
