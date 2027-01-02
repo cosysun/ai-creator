@@ -3,9 +3,15 @@
   "title": "How a retrieval pipeline actually answers",
   "aspect": "16:9",
   "library": {
-    "visual_query": "推近 对照 呼吸",
-    "motion_prompt_ids": ["027", "044", "175", "007"],
-    "creative_methods": ["controlled-context-contrast"],
+    "visual_query": "推近 固定",
+    "motion_prompt_ids": [
+      "027",
+      "007",
+      "175"
+    ],
+    "creative_methods": [
+      "controlled-context-contrast"
+    ],
     "review_status": "候选"
   },
   "shots": [
@@ -19,8 +25,15 @@
         "label": "Local index",
         "metric": "128 ms",
         "opacity": 0.28,
-        "box": {"x": 80, "y": 120, "w": 420, "h": 140}
-      }
+        "box": {
+          "x": 80,
+          "y": 120,
+          "w": 420,
+          "h": 140
+        }
+      },
+      "study_id": "stock-hud-dolly",
+      "motion_id": "027"
     },
     {
       "id": "demo-focus",
@@ -29,7 +42,17 @@
       "src": "scene/product.mp4",
       "source": "playwright",
       "transition": "push-through",
-      "focus": {"crop": [2500, 1800, 4200, 3600], "highlight": true}
+      "focus": {
+        "crop": [
+          2500,
+          1800,
+          4200,
+          3600
+        ],
+        "highlight": true
+      },
+      "study_id": "product-focus-push",
+      "motion_id": "027"
     },
     {
       "id": "cause",
@@ -37,14 +60,33 @@
       "duration_ms": 4800,
       "component": "scale-bar-chart",
       "caption": "同一查询，只换是否先检索",
-      "transition": "cross-dissolve"
+      "transition": "cross-dissolve",
+      "study_id": "causal-count",
+      "motion_id": "007",
+      "evidence": {
+        "source": "演示用假设",
+        "demo": true,
+        "unit": "ms",
+        "bars": [
+          {
+            "label": "直接回答",
+            "value": 80
+          },
+          {
+            "label": "检索后回答",
+            "value": 128
+          }
+        ]
+      }
     },
     {
       "id": "rest",
       "kind": "breath",
       "duration_ms": 2800,
       "src": "broll/hands-keyboard.mp4",
-      "transition": "cut"
+      "transition": "cut",
+      "study_id": "breath-locked",
+      "motion_id": "175"
     }
   ]
 }

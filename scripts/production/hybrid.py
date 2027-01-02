@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from .layout import canvas
 
 SHOT_KINDS = ("stock-hud", "product-focus", "data-causal", "breath")
@@ -67,8 +69,21 @@ def check_shot(shot, spec, index):
         source = str(shot.get("source") or "")
         if source not in ("playwright", "vhs", "local-capture"):
             issues.append(f"第 {index} 镜产品录屏须标明 playwright / vhs / local-capture")
-    if kind == "data-causal" and not shot.get("component"):
-        issues.append(f"第 {index} 镜数据因果镜须指定 v0.19/v0.22 组件")
+    if kind == "data-causal":
+        evidence = shot.get("evidence") or {}
+        valid = False
+        if shot.get("component") == "scale-bar-chart":
+            bars = evidence.get("bars")
+            valid = bool(str(evidence.get("unit") or "").strip() and bars and all(
+                str(b.get("label") or "").strip() and type(b.get("value")) in (float, int)
+                and math.isfinite(b["value"]) and b["value"] >= 0 for b in bars))
+        elif shot.get("component") == "node-topology":
+            nodes, edges = evidence.get("nodes", []), evidence.get("edges", [])
+            valid = (len(set(nodes)) == len(nodes) and all(n.strip() for n in nodes)
+                     and edges and all(isinstance(pair, list) and len(pair) == 2
+                     and pair[0] != pair[1] and all(n in nodes for n in pair) for pair in edges))
+        if not valid or not str(evidence.get("source") or "").strip():
+            issues.append(f"第 {index} 镜缺少有效数据、单位、连接或来源")
     transition = shot.get("transition") or "cut"
     if transition not in TRANSITIONS:
         issues.append(f"第 {index} 镜转场无效")

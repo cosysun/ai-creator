@@ -27,6 +27,8 @@ export type FocusSpec = {
 
 export type HybridShot = {
   id: string;
+  study_id?: string;
+  motion_id?: string;
   kind: ShotKind;
   duration_ms: number;
   src?: string;
@@ -35,6 +37,7 @@ export type HybridShot = {
   hud?: HudSpec;
   focus?: FocusSpec;
   component?: string;
+  evidence?: Evidence;
   transition?: TransitionKind;
   caption?: string;
 };
@@ -49,3 +52,12 @@ export type HybridPlan = {
 
 export const SHOT_KINDS: ShotKind[] = ['stock-hud', 'product-focus', 'data-causal', 'breath'];
 export const TRANSITIONS: TransitionKind[] = ['cut', 'light-sweep', 'push-through', 'cross-dissolve'];
+
+export type Evidence = {
+  source: string;
+  demo?: boolean;
+  unit?: string;
+  bars?: Array<{label: string; value: number}>;
+  nodes?: string[];
+  edges?: Array<[string, string]>;
+};

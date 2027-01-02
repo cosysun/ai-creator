@@ -61,11 +61,19 @@ class BrollSearchTests(unittest.TestCase):
         blob = json.dumps(mocked)
         self.assertNotIn("PEXELS_API_KEY", blob)
 
+    def test_live_never_reuses_mock(self):
+        hit = broll.search("desk", mock=True, cache_dir=self.cache)["hits"][0]
+        with patch.object(broll, "live_search", return_value=[]) as api:
+            self.assertEqual(broll.search("desk", cache_dir=self.cache)["hits"], [])
+            api.assert_called_once()
+        with self.assertRaises(ValueError):
+            broll.download(hit, cache_dir=self.cache)
+
     def test_download_writes_attribution_and_reuses_file(self):
         hits = broll.search("keyboard", orientation="landscape", min_duration=4, mock=True, cache_dir=self.cache)
         meta = broll.download(hits["hits"][0], cache_dir=self.cache, mock=True)
         self.assertTrue(Path(meta["path"]).is_file())
-        sidecar = json.loads((self.cache / "pexels-900001.json").read_text(encoding="utf-8"))
+        sidecar = json.loads((self.cache / "mock" / "pexels-900001.json").read_text(encoding="utf-8"))
         self.assertEqual(sidecar["pexels_id"], 900001)
         self.assertEqual(sidecar["source"], "Pexels")
         again = broll.download(hits["hits"][0], cache_dir=self.cache, mock=True)

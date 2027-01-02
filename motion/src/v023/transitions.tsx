@@ -39,11 +39,13 @@ export function CrossDissolve({
   to: React.ReactNode;
 }) {
   const frame = useCurrentFrame();
-  const {durationInFrames} = useVideoConfig();
-  const t = interpolate(frame, [0, Math.max(1, durationInFrames - 1)], [0, 1], {extrapolateRight: 'clamp'});
+  const {durationInFrames, fps} = useVideoConfig();
+  const length = Math.min(durationInFrames, Math.round(fps * 0.4));
+  if (frame >= length - 1) return <>{to}</>;
+  const t = frame / (length - 1);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{opacity: 1 - t}}>{from}</AbsoluteFill>
+      {from}
       <AbsoluteFill style={{opacity: t}}>{to}</AbsoluteFill>
     </AbsoluteFill>
   );

@@ -42,6 +42,20 @@ def _cache_root(path=None):
     return root
 
 
+def media_digest(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _media_cache(cache_dir, mock):
+    directory = _cache_root(cache_dir) / ("mock" if mock else "live")
+    directory.mkdir(exist_ok=True)
+    return directory
+
+
 def _key_fingerprint(query, orientation, min_width, min_height, min_duration, max_duration):
     payload = json.dumps(
         {
@@ -258,9 +272,9 @@ def search(
 ):
     if not str(query or "").strip():
         raise ValueError("需要语义关键词")
-    cache = _cache_root(cache_dir)
+    cache = _media_cache(cache_dir, mock)
     stamp = _key_fingerprint(query, orientation, min_width, min_height, min_duration, max_duration)
-    index_path = cache / f"search-{stamp}.json"
+    index_path = cache / f"search-{stamp}-{per_page}.json"
     if index_path.is_file():
         cached = _read_json(index_path)
         cached["cache_hit"] = True
@@ -290,7 +304,7 @@ def search(
                 "width": int(item["file"]["width"]),
                 "height": int(item["file"]["height"]),
                 "fps": item["file"].get("fps"),
-                "link": item["file"]["link"] if mock else item["file"]["link"],
+                "link": item["file"]["link"],
                 "attribution": item["meta"],
             }
             for item in hits
@@ -320,16 +334,18 @@ def write_mock_clip(path, width, height, seconds=2, color="0x334155"):
 
 
 def download(hit, cache_dir=None, mock=False):
-    cache = _cache_root(cache_dir)
+    cache = _media_cache(cache_dir, mock)
     pexels_id = int(hit["pexels_id"] if "pexels_id" in hit else hit["attribution"]["pexels_id"])
     raw = cache / f"pexels-{pexels_id}.mp4"
     meta_path = cache / f"pexels-{pexels_id}.json"
+    if mock != str(hit.get("link", "")).startswith("mock://"):
+        raise ValueError("素材模式与请求不符")
     if raw.is_file() and meta_path.is_file():
         meta = _read_json(meta_path)
         meta["cache_hit"] = True
         meta["path"] = str(raw)
         return meta
-    if mock or str(hit.get("link", "")).startswith("mock://"):
+    if mock:
         write_mock_clip(raw, int(hit["width"]), int(hit["height"]), seconds=min(2, int(hit.get("duration_s") or 2)))
     else:
         request = urllib.request.Request(hit["link"], headers={"User-Agent": USER_AGENT})
@@ -339,7 +355,7 @@ def download(hit, cache_dir=None, mock=False):
     meta.update(
         {
             "pexels_id": pexels_id,
-            "path": str(raw),
+            "path": str(raw), "mock": bool(mock),
             "cache_hit": False,
             "source": "Pexels",
         }
@@ -449,7 +465,8 @@ def fetch_and_normalize(
     raw = download(hit, cache_dir=cache_dir, mock=mock)
     report = normalize(raw["path"], dest, aspect=aspect, grade=grade)
     sidecar = Path(str(dest) + ".json")
-    payload = {"query": query, "hit": hit, "normalize": report, "attribution": hit["attribution"]}
+    payload = {"mock": bool(mock), "query": query, "hit": hit, "normalize": report, "attribution": hit["attribution"]}
+    payload["sha256"] = media_digest(dest)
     _write_json(sidecar, payload)
     return payload
 

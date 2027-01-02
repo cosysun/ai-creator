@@ -62,3 +62,16 @@ npx --no-install remotion render src/v023/preview.tsx HybridPreview16x9 /tmp/hyb
 ```
 
 无实拍文件时预览用色底占位，只检查构图和转场，不代表成片。正式制作把标准化后的 B-roll 与 v0.20 录屏放进私有 public 目录，按真实口播校时。独立看听和终审门禁不变。
+
+## 正式混剪画面校验与渲染
+
+```bash
+python3 scripts/hybrid_render.py plan.json --study ../content/knowledge/visual/study.json \
+  --methods ../content/knowledge/creative-research --public ../content/public --out /tmp/picture.mp4
+```
+
+省略 `--out` 只校验。成片画面统一走此入口，直接运行 Remotion 预览会跳过文件检查。此步骤只输出画面，音轨单独合成。两个示例计划只供预览，含演示数据，不能直接交付。
+
+- 按空格分开多个检索词，逐词重跑 visual.py 同款检索，取并集。每镜记录命中的 study_id 和该条目中的 motion_id，编号集合须与 library.motion_prompt_ids 一致。方法用引擎方法 JSON 的 id 或指定目录下 Markdown 的文件名去掉扩展名。自动校验只验证可追溯性，适用性、画面落实和重复感由审片人确认。
+- 数据镜 evidence 必须包含 source。柱图需 unit 和 bars（label、非负 value），关系图需 nodes 和 edges（起点、终点名称对）。正式计划须用经核实的数据替换示例，不能直接去掉 demo 标记。
+- 素材路径相对 public。实拍及呼吸镜保留新版 broll.py prepare 输出的同名 .mp4.json，旧缓存请重新生成。焦点坐标基于裁切后的画幅。交叉叠化在下一镜前 400 ms 淡出上一镜末帧，不重复播放或缩短时间轴。

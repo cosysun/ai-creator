@@ -1,6 +1,7 @@
+import {validEvidence} from './evidence';
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {ScaleBarChart, NodeTopology, RealWebFrame} from '../v019/components';
+import {RealWebFrame} from '../v019/components';
 import {ACCENT, INK, PAPER} from '../v019/tokens';
 import type {HybridShot} from './types';
 
@@ -60,31 +61,43 @@ export function ProductFocusShot({shot}: {shot: HybridShot}) {
         ) : (
           <AbsoluteFill style={{background: '#111827'}} />
         )}
+        {shot.focus?.highlight !== false ? (
+          <div
+            style={{
+              position: 'absolute',
+              boxSizing: "border-box",
+              left,
+              top,
+              width: `${crop[2] / 100}%`,
+              height: `${crop[3] / 100}%`,
+              border: `4px solid ${ACCENT}`,
+              boxShadow: '0 0 0 999px rgba(28,25,23,.22)',
+              borderRadius: 12,
+            }}
+          />
+        ) : null}
       </AbsoluteFill>
-      {shot.focus?.highlight !== false ? (
-        <div
-          style={{
-            position: 'absolute',
-            left,
-            top,
-            width: `${crop[2] / 100}%`,
-            height: `${crop[3] / 100}%`,
-            border: `4px solid ${ACCENT}`,
-            boxShadow: '0 0 0 999px rgba(28,25,23,.22)',
-            borderRadius: 12,
-          }}
-        />
-      ) : null}
     </AbsoluteFill>
   );
 }
 
 export function DataCausalShot({shot}: {shot: HybridShot}) {
-  const body = shot.component === 'node-topology' ? <NodeTopology /> : <ScaleBarChart />;
+  if (!validEvidence(shot)) throw new Error('Invalid evidence for ' + shot.id);
+  const e = shot.evidence!;
+  const bars = e.bars ?? [];
+  const max = Math.max(...bars.map(b => b.value)) || 1;
   return (
-    <AbsoluteFill style={{background: INK, color: PAPER, padding: 48}}>
-      <div style={{fontSize: 28, marginBottom: 18, opacity: 0.8}}>{shot.caption || '因果对照'}</div>
-      <div style={{flex: 1, height: '82%'}}>{body}</div>
+    <AbsoluteFill style={{background: INK, color: PAPER, justifyContent: 'center', padding: '9%', gap: 28}}>
+      <div style={{fontSize: 44}}>{shot.caption}</div>
+      {shot.component === 'scale-bar-chart' ? bars.map(({label, value}, i) => (
+        <div key={i} style={{fontSize: 36}}>
+          {label}　{value} {e.unit}
+          <div style={{height: 24, marginTop: 10, background: ACCENT, width: (100 * value / max) + '%'}} />
+        </div>
+      )) : e.edges!.map(([from, to], i) => (
+        <div key={i} style={{fontSize: 42}}>{from}<span style={{color: ACCENT}}> → </span>{to}</div>
+      ))}
+      <div style={{fontSize: 24, opacity: 0.8}}>{e.demo ? '示例数据 · ' : '来源 · '}{e.source}</div>
     </AbsoluteFill>
   );
 }

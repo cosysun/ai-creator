@@ -1,3 +1,4 @@
+import {validEvidence} from './evidence';
 import {PRESETS, type Aspect} from '../v019/tokens';
 import type {Box, HybridPlan, HybridShot} from './types';
 import {SHOT_KINDS, TRANSITIONS} from './types';
@@ -40,8 +41,8 @@ export function checkShot(shot: HybridShot, aspect: Aspect, index: number): stri
       issues.push(`第 ${index} 镜产品录屏须标明 playwright / vhs / local-capture`);
     }
   }
-  if (shot.kind === 'data-causal' && !shot.component) {
-    issues.push(`第 ${index} 镜数据因果镜须指定 v0.19/v0.22 组件`);
+  if (shot.kind === 'data-causal' && !validEvidence(shot)) {
+    issues.push(`第 ${index} 镜数据因果镜缺少有效数据、单位、连接或来源`);
   }
   if (shot.transition && !TRANSITIONS.includes(shot.transition)) {
     issues.push(`第 ${index} 镜转场无效`);
