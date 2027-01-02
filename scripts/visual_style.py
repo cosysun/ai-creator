@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import shotcraft
 from art_direction import digest
 from creator import regular
 from narration import FPS
@@ -49,12 +50,16 @@ def load(episode, count):
             raise ValueError("选定的关键帧已变化")
         if digest(episode / "script.md") != art.get("script_sha256"):
             raise ValueError("口播与选样版本不符")
+    if "shotcraft" in book:
+        shotcraft.validate(book["shotcraft"], count)
     return book
 
 
 def checks(book):
     parts = book["段落"]
     rows = ["全片与参考画面的差异及处理", "开头与结尾的视觉呼应"]
+    if "shotcraft" in book:
+        rows.extend(shotcraft.checks(book["shotcraft"]))
     if "art_direction" in book:
         rows += ["与选样逐段核对主色和光源方向", "核对材质、角色轮廓与道具连续性",
                  "解释相邻作品重复选样的原因或确认未重复"]

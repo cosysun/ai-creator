@@ -1,4 +1,6 @@
-# ai-creator v0.24.0-preview
+# ai-creator v0.25.0-preview
+
+[v0.25 镜头配方与交付](docs/SHOTCRAFT.md) · 124 张配方卡、150 项预览索引、三画幅相机和剪映草稿导出。
 
 [v0.24 美术选样](docs/ART-DIRECTION.md) · 以同一口播场景对照三张原创关键帧，选定后写入本期视觉手册。支持本地 Frame Atlas 索引。
 

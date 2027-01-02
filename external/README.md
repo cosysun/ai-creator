@@ -46,3 +46,7 @@ python3 -m unittest discover -s tests -v
 ## v0.24 美术索引
 
 [Frame Atlas · Hailey](https://github.com/lhlgithub/frame-atlas/tree/4371041c141096fe0b181c6bc5de18b161a1eb0f) 为自备的本地参考。测试时 atlas.js 的 SHA-256 为 `9b1f86a16e90bb8d55d834148edd122af9ef4bd740c7925587bc8a2d85ee05a7`。此提交未见明确的分发许可，不随引擎复制上游代码、图片或提示词。只通过[美术选样](../docs/ART-DIRECTION.md)查询元数据。
+
+## v0.25 镜头配方
+
+[Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft/tree/7c8f06b6720833a48809f2201d8085b78fa4a486) 依据 [Apache-2.0](video-shotcraft/LICENSE) 引入。保留[配方来源记录](video-shotcraft/ATTRIBUTION.md)。catalog.json 是 gallery/api/library.json 的精简转换，仅保留检索字段、原文路径和变体媒体路径。PageCam 与 DigitRoll 来自 assets/lib，改动在文件头说明。未分发上游音视频、工作台、模板或发布工具。详见[使用说明](../docs/SHOTCRAFT.md)。
